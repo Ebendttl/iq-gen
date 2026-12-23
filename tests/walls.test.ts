@@ -4,7 +4,7 @@ import { wallsOf } from '../src/replay/walls';
 import { cleanRole, ROLE_LENGTH } from '../src/ui/role';
 import { THEME_SCRIPT } from '../src/ui/theme';
 
-const walls = wallsOf(recordings('preview')[0]!.events);
+const walls = wallsOf(recordings()[0]!.events);
 
 describe('walls', () => {
   it('stands up all eight questions, weakest first', () => {

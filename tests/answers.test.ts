@@ -3,7 +3,7 @@ import { replay } from '../src/engine/reducer';
 import { recordings } from '../src/recordings';
 import { answersOf, around } from '../src/replay/answers';
 
-const state = replay(recordings('preview')[0]!.events);
+const state = replay(recordings()[0]!.events);
 const all = answersOf(state);
 
 describe('the answers behind a run', () => {
