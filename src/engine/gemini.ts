@@ -150,7 +150,8 @@ export function createGemini(options: GeminiOptions): Model {
             if (wait > LIMITS.maxSingleWaitMs || queuedMs > LIMITS.maxQueuedMs) throw error;
           } else {
             if (++failures >= maxAttempts) throw error;
-            wait = Math.min(20_000, 800 * 2 ** (failures - 1));
+            // Failed attempts appear to count towards the daily quota, so back off firmly.
+            wait = Math.min(30_000, 2_000 * 2 ** (failures - 1));
           }
           onRetry?.(`${request.job} attempt ${n}: ${error.message}`);
           await sleep(wait * (1 + Math.random() * 0.5));

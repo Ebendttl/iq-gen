@@ -90,6 +90,21 @@ describe('failure and resuming', () => {
     }
   });
 
+  it('pauses when the quota runs out, then finishes as if it had not', async () => {
+    const whole = await complete();
+    const log = memoryLog();
+    await expect(executeRun(log, fakeModel({ quota: 20 }).model, input)).rejects.toThrow('daily quota');
+    expect((await log.read()).some((e) => e.type.endsWith('.failed') || e.type === 'run.finished')).toBe(false);
+    await executeRun(log, fakeModel().model, input);
+    expect(replay(await log.read()).outcome).toEqual(whole.state.outcome);
+  });
+
+  it('marks a run that lost too many answers as unreliable', async () => {
+    let n = 0;
+    const { state } = await complete({ fail: (c) => c.job === 'answer' && ++n <= 2 });
+    expect(state.outcome).toMatchObject({ lost: 16, planned: 130, doubts: ['answers-lost'], reliable: false });
+  });
+
   it('resumes past a failure that was already recorded', async () => {
     let failed = false;
     const first = await complete({ fail: (c) => c.system.startsWith('You mark') && !failed && (failed = true) });

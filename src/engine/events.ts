@@ -64,7 +64,10 @@ export interface EventBody {
   'run.finished': {
     winners: QuestionResult[];
     comparisons: ({ a: string; b: string } & Comparison)[];
-    /** False when a control question reached the final. */
+    planned: number;
+    lost: number;
+    /** Reasons not to trust this run. Empty when there are none. */
+    doubts: ('control-in-final' | 'answers-lost')[];
     reliable: boolean;
   };
 }

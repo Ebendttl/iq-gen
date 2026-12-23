@@ -36,7 +36,7 @@ export function report(state: RunState, events: RunEvent[]): string {
   const { calls, attempts, graded: marks, costUsd, unpriced } = state.totals;
   lines.push(
     '',
-    `reliable: ${state.outcome?.reliable}   calls ${calls} (${attempts} attempts)   marks ${marks}   lost ${lost}   rejected marks ${misquotes}`,
+    `reliable: ${state.outcome?.reliable}${state.outcome?.doubts?.length ? ` (${state.outcome.doubts.join(', ')})` : ''}   calls ${calls} (${attempts} attempts)   marks ${marks}   lost ${lost}   rejected marks ${misquotes}`,
     `cost $${costUsd.toFixed(3)}${unpriced ? ' plus unpriced models' : ''}   wall ${seconds.toFixed(0)}s   slowest path without queueing ${(criticalPathMs(events) / 1000).toFixed(0)}s`,
     `calls by model: ${[...used].map(([m, n]) => `${m} ${n}`).join(', ')}`,
   );

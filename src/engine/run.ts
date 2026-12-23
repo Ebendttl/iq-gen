@@ -126,7 +126,7 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
       });
       return new Map(data.answers.map((a) => [a.questionId, a.text]));
     } catch (error) {
-      if (!(error instanceof ModelError)) throw error;
+      if (!canSkip(error)) throw error;
       await once(key, 'answers.failed', () => ({ round, candidateId: candidate.id, error: error.message }));
       return new Map();
     }
@@ -143,7 +143,7 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
         const { data } = await once(key, 'grades.ready', () => gradeOnce(round, question, pending, key));
         for (const g of data.grades) grades.set(g.candidateId, g);
       } catch (error) {
-        if (!(error instanceof ModelError)) throw error;
+        if (!canSkip(error)) throw error;
         await once(key, 'grades.failed', () => ({ round, questionId: question.id, candidateIds: pending.map((p) => p.candidate.id), error: error.message }));
         break;
       }
@@ -209,7 +209,15 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
     winners.slice(i + 1).map((v) => ({ a: w.questionId, b: v.questionId, ...compare(w.questionId, v.questionId) })),
   );
   const isControl = new Set(questions.filter((q) => q.source === 'control').map((q) => q.id));
-  await once('finish', 'run.finished', () => ({ winners, comparisons, reliable: !winners.some((w) => isControl.has(w.questionId)) }));
+  const events = await log.read();
+  const planned = events.reduce((n, e) => n + (e.type === 'round.started' ? e.data.questionIds.length * e.data.candidates.length : 0), 0);
+  const graded = [...scores.values()].reduce((n, s) => n + s.length, 0);
+  const lost = planned - graded;
+  const doubts: EventBody['run.finished']['doubts'] = [
+    ...(winners.some((w) => isControl.has(w.questionId)) ? ['control-in-final' as const] : []),
+    ...(lost / planned > LIMITS.maxLostShare ? ['answers-lost' as const] : []),
+  ];
+  await once('finish', 'run.finished', () => ({ winners, comparisons, planned, lost, doubts, reliable: doubts.length === 0 }));
 
   async function prepareQuestions(role: string, seed: string, competencies: Competency[], visitor: string | null): Promise<Question[]> {
     const count = PLAN.questions - PLAN.controls - (visitor ? 1 : 0);
@@ -257,13 +265,16 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
         return { guides, usage };
       });
     } catch (error) {
-      if (!(error instanceof ModelError)) throw error;
+      if (!canSkip(error)) throw error;
       await once('guide', 'guide.failed', () => ({ error: error.message }));
     }
   }
 }
 
 const scoresOf = (all: Scored[], kind: Candidate['kind']) => all.filter((s) => s.candidate.kind === kind).map((s) => s.score);
+
+/** One failed call is skipped so the run can go on. Running out of quota is not skippable. */
+const canSkip = (error: unknown): error is ModelError => error instanceof ModelError && !error.outOfQuota;
 
 // NaN does not survive JSON, and the log must read back exactly as written.
 const orNull = (x: number) => (Number.isNaN(x) ? null : x);

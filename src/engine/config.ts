@@ -105,6 +105,8 @@ export const LIMITS = {
   questionChars: 400,
   concurrency: 12,
   maxAttempts: 6,
+  /** Above this share of answers lost, a run is marked unreliable. */
+  maxLostShare: 0.05,
   maxSingleWaitMs: 90_000,
   maxQueuedMs: 240_000,
 } as const;

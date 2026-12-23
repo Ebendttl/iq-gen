@@ -8,13 +8,14 @@ export interface FakeCall {
 }
 
 /** Answers from the prompt alone, so it can be interrupted and resumed. */
-export function fakeModel(options: { fail?: (call: FakeCall, index: number) => boolean; misquote?: boolean } = {}) {
+export function fakeModel(options: { fail?: (call: FakeCall, index: number) => boolean; quota?: number; misquote?: boolean } = {}) {
   const calls: FakeCall[] = [];
   const model: Model = {
     plan: MODELS,
     async call<T>({ job, system, input, schema }: ModelRequest<T>) {
       const call = { job, system, input };
       calls.push(call);
+      if (options.quota !== undefined && calls.length > options.quota) throw new ModelError('daily quota', true, 1, 80_000_000);
       if (options.fail?.(call, calls.length)) throw new ModelError('fake failure', false, 1);
       const value = schema.parse(reply(call, options.misquote ?? false));
       return { value, usage: { model: 'fake', inputTokens: 10, outputTokens: 10, latencyMs: 1, attempts: 1, costUsd: 0.001 } };

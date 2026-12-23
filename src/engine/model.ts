@@ -42,4 +42,9 @@ export class ModelError extends Error {
   ) {
     super(message);
   }
+
+  /** The quota is used up. Nothing is wrong with the request, so the run should pause, not skip it. */
+  get outOfQuota(): boolean {
+    return this.rateLimitedMs !== null;
+  }
 }
