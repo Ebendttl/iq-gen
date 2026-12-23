@@ -16,7 +16,7 @@ export type ModelPlan = Record<Job, ModelChoice>;
 /**
  * Two presets. `free` holds the models that answer on a free-tier key; `planned`
  * holds the ones this was designed for, which need billing. Switch with
- * ACTIVE_PRESET, or MODEL_PRESET in the environment. IDs checked 2026-12-23.
+ * DEFAULT_PRESET below, or MODEL_PRESET in the environment. IDs checked 2026-12-23.
  */
 export const PRESETS = {
   free: {
@@ -34,15 +34,16 @@ export const PRESETS = {
 } satisfies Record<string, ModelPlan>;
 
 export type PresetName = keyof typeof PRESETS;
-const ACTIVE_PRESET: PresetName = 'free';
+const DEFAULT_PRESET: PresetName = 'free';
 
-export function modelsFor(preset: string | undefined): ModelPlan {
-  if (preset === undefined || preset === '') return PRESETS[ACTIVE_PRESET];
-  if (preset in PRESETS) return PRESETS[preset as PresetName];
-  throw new Error(`Unknown MODEL_PRESET "${preset}". Use one of: ${Object.keys(PRESETS).join(', ')}`);
+export function presetNamed(name: string | undefined): PresetName {
+  if (!name) return DEFAULT_PRESET;
+  if (Object.hasOwn(PRESETS, name)) return name as PresetName;
+  throw new Error(`Unknown MODEL_PRESET "${name}". Use one of: ${Object.keys(PRESETS).join(', ')}`);
 }
 
-export const MODELS: ModelPlan = modelsFor(process.env.MODEL_PRESET);
+export const ACTIVE_PRESET: PresetName = presetNamed(process.env.MODEL_PRESET);
+export const MODELS: ModelPlan = PRESETS[ACTIVE_PRESET];
 
 /** Free-tier requests per minute, a little under the limits the API reported on 2026-12-23
  *  (gemini-helium 5 a minute and 20 a day; gemini-3.5-flash-lite 15 a minute). */
