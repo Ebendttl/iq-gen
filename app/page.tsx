@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { replay } from '../src/engine/reducer';
 import { recordings } from '../src/recordings';
+import { wallsOf } from '../src/replay/walls';
 import { Hero } from '../src/ui/Hero';
 import { Outcome } from '../src/ui/Outcome';
 import { Replay } from '../src/ui/Replay';
+import { Walls } from '../src/ui/Walls';
 
 const longDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -22,6 +24,7 @@ export default function Home() {
       <main>
         <Hero role={start.role} />
         <Replay events={run.events} notice={sample ? `A development run from ${recorded}` : `Recorded on ${recorded}`} sample={sample} />
+        <Walls walls={wallsOf(run.events)} sample={sample} />
         <Outcome final={replay(run.events)} sample={sample} />
       </main>
       <footer className="foot">
