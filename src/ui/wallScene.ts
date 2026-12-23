@@ -6,6 +6,8 @@ export interface WallScene {
   /** 0 is the flat plot seen face on; 1 is turned to show every wall. */
   turn(progress: number): void;
   drag(dx: number, dy: number): void;
+  /** 1 fits everything; more moves in. */
+  zoom(factor: number): void;
   select(id: string | null): void;
   recolour(colours: WallColours): void;
   destroy(): void;
@@ -221,6 +223,11 @@ export function createWallScene(canvas: HTMLCanvasElement, walls: readonly Wall[
     drag(dx, dy) {
       pull.yaw = Math.max(-1.1, Math.min(1.1, pull.yaw + dx * 0.006));
       pull.tilt = Math.max(-0.35, Math.min(0.6, pull.tilt + dy * 0.004));
+      wake();
+    },
+    zoom(factor) {
+      camera.zoom = factor;
+      camera.updateProjectionMatrix();
       wake();
     },
     select(id) {

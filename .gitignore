@@ -39,3 +39,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /shots/
+
+# The film is rendered, not stored
+/film/

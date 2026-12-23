@@ -12,8 +12,8 @@ export interface Pencil {
   /** The size of the sheet in CSS pixels. All positions below are inside it. */
   resize(width: number, height: number): void;
   write(strokes: Stroke[]): void;
-  /** Follow the visitor's pointer, or null to stop. */
-  follow(to: { x: number; y: number } | null): void;
+  /** Follow the visitor's pointer, or null to stop. `lift` is how far above the paper. */
+  follow(to: { x: number; y: number } | null, lift?: number): void;
   /** Where to wait when there is nothing to write. */
   rest(at: { x: number; y: number }): void;
   /** Leave the sheet, or come back. */
@@ -74,9 +74,9 @@ function lettering(font: string): THREE.CanvasTexture {
 }
 
 /** Throws when WebGL is unavailable; the page works the same without a pencil. */
-export function createPencil(canvas: HTMLCanvasElement, body: string, print: string): Pencil {
+export function createPencil(canvas: HTMLCanvasElement, body: string, print: string, density = () => Math.min(2, devicePixelRatio)): Pencil {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, stencil: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  renderer.setPixelRatio(density());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
@@ -131,6 +131,7 @@ export function createPencil(canvas: HTMLCanvasElement, body: string, print: str
   let height = 1;
   let strokes: Stroke[] = [];
   let pointer: { x: number; y: number } | null = null;
+  let hover = 12;
   let home = { x: 0, y: 0 };
   let gone = false;
   let frame = 0;
@@ -158,7 +159,7 @@ export function createPencil(canvas: HTMLCanvasElement, body: string, print: str
       pace = 42;
     } else if (pointer) {
       target = pointer;
-      lift = 12;
+      lift = hover;
       pace = 48;
     }
     let { x, y } = target;
@@ -198,8 +199,11 @@ export function createPencil(canvas: HTMLCanvasElement, body: string, print: str
 
   return {
     resize(w, h) {
+      // Setting a size, even the same one, throws the drawing buffers away.
+      if (w === width && h === height && density() === renderer.getPixelRatio()) return;
       width = w;
       height = h;
+      renderer.setPixelRatio(density());
       renderer.setSize(w, h, false);
       // One unit is one CSS pixel on the paper, so the tip lands exactly on a bubble.
       camera.aspect = w / h;
@@ -216,8 +220,9 @@ export function createPencil(canvas: HTMLCanvasElement, body: string, print: str
       strokes = [...strokes, ...next].sort((a, b) => a.at - b.at);
       wake();
     },
-    follow(to) {
+    follow(to, above = 12) {
       pointer = to;
+      hover = above;
       wake();
     },
     rest(to) {
