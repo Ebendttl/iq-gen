@@ -13,12 +13,42 @@ export interface ModelChoice {
 
 export type ModelPlan = Record<Job, ModelChoice>;
 
-/** IDs checked against the Gemini models page on 2026-12-23. */
-export const MODELS: ModelPlan = {
-  write: { id: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
-  inventory: { id: 'gemini-3.5-flash-lite', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
-  answer: { id: 'gemini-3.5-flash-lite', thinking: 'minimal', timeoutMs: 30_000, maxOutputTokens: 6_000 },
-  grade: { id: 'gemini-3.8-flash', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+/**
+ * Two presets. `free` holds the models that answer on a free-tier key; `planned`
+ * holds the ones this was designed for, which need billing. Switch with
+ * ACTIVE_PRESET, or MODEL_PRESET in the environment. IDs checked 2026-12-23.
+ */
+export const PRESETS = {
+  free: {
+    write: { id: 'gemini-helium', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+    inventory: { id: 'gemini-3.5-flash-lite', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+    answer: { id: 'gemini-3.5-flash-lite', thinking: 'minimal', timeoutMs: 30_000, maxOutputTokens: 6_000 },
+    grade: { id: 'gemini-3.5-flash-lite', thinking: 'medium', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+  },
+  planned: {
+    write: { id: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+    inventory: { id: 'gemini-3.5-flash-lite', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+    answer: { id: 'gemini-3.5-flash-lite', thinking: 'minimal', timeoutMs: 30_000, maxOutputTokens: 6_000 },
+    grade: { id: 'gemini-3.8-flash', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+  },
+} satisfies Record<string, ModelPlan>;
+
+export type PresetName = keyof typeof PRESETS;
+const ACTIVE_PRESET: PresetName = 'free';
+
+export function modelsFor(preset: string | undefined): ModelPlan {
+  if (preset === undefined || preset === '') return PRESETS[ACTIVE_PRESET];
+  if (preset in PRESETS) return PRESETS[preset as PresetName];
+  throw new Error(`Unknown MODEL_PRESET "${preset}". Use one of: ${Object.keys(PRESETS).join(', ')}`);
+}
+
+export const MODELS: ModelPlan = modelsFor(process.env.MODEL_PRESET);
+
+/** Free-tier requests per minute, a little under the limits the API reported on 2026-12-23
+ *  (gemini-helium 5 a minute and 20 a day; gemini-3.5-flash-lite 15 a minute). */
+export const FREE_TIER_RPM: Record<string, number> = {
+  'gemini-helium': 4,
+  'gemini-3.5-flash-lite': 13,
 };
 
 /** USD per million tokens. Thinking tokens are billed as output. */

@@ -2,9 +2,9 @@
  *  npm run engine -- --role "Nurse" [--role "Chef"] [--seed s] [--question "..."] [--control "..." --control "..."]
  *    [--write id] [--inventory id] [--answer id] [--grade id] [--grade-thinking low]
  *    [--rpm model=5] [--concurrency 8] [--resume runs/x.jsonl] */
-import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
-import { MODELS, type ModelPlan, type Thinking } from '../src/engine/config';
+import { FREE_TIER_RPM, MODELS, type ModelPlan, type Thinking } from '../src/engine/config';
 import type { RunEvent } from '../src/engine/events';
 import { createGemini } from '../src/engine/gemini';
 import { memoryLog } from '../src/engine/log';
@@ -31,7 +31,6 @@ const { values: args } = parseArgs({
   },
 });
 
-if (existsSync('.env')) process.loadEnvFile('.env');
 const apiKey = process.env.GEMINI_API_KEY;
 if (!apiKey) throw new Error('Set GEMINI_API_KEY in .env');
 
@@ -68,7 +67,7 @@ const say = (line: string) => args.quiet || console.error(`${((performance.now()
 const model = createGemini({
   apiKey,
   plan,
-  rpm: Object.fromEntries(args.rpm.map((r) => [r.split('=')[0], Number(r.split('=')[1])])),
+  rpm: { ...FREE_TIER_RPM, ...Object.fromEntries(args.rpm.map((r) => [r.split('=')[0], Number(r.split('=')[1])])) },
   onRetry: (note) => say(`retry: ${note}`),
   ...(args.attempts ? { maxAttempts: Number(args.attempts) } : {}),
   ...(args.concurrency ? { concurrency: Number(args.concurrency) } : {}),

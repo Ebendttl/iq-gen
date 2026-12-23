@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "engine": "tsx scripts/engine.ts",
+    "engine": "tsx --env-file-if-exists=.env scripts/engine.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
