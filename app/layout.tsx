@@ -7,7 +7,15 @@ import './globals.css';
 const form = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-form', display: 'swap' });
 const boxes = B612_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-boxes', display: 'swap' });
 
+/** Vercel gives the address when it builds, and link previews need it in full. */
+const host = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(host ? `https://${host}` : 'http://localhost:3000'),
+  applicationName: 'IQ Gen',
+  authors: [{ name: 'Ebenezer Akinseinde', url: 'https://akinseinde.tech' }],
+  openGraph: { type: 'website', siteName: 'IQ Gen', locale: 'en_GB' },
+  twitter: { card: 'summary_large_image' },
   title: 'IQ Gen: interview questions, marked like an exam',
   description: 'Writes interview questions for a job, then tests them on simulated candidates, some of whom are bluffing.',
 };
