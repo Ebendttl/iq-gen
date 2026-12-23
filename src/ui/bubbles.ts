@@ -31,6 +31,8 @@ export interface BubblePainter {
   resize(width: number, height: number): void;
   /** Below `scan`, a height in CSS pixels, bubbles are drawn as the scanner sees them. */
   paint(bubbles: readonly Bubble[], scan?: number): void;
+  /** Swap colours without rebuilding. Paint again afterwards. */
+  recolour(palette: Palette): void;
   destroy(): void;
 }
 
@@ -187,13 +189,16 @@ function webglPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePainte
 
   gl.useProgram(program);
   const at = (name: string) => gl.getUniformLocation(program, name);
-  gl.uniform3fv(at('print'), rgb(palette.print));
-  gl.uniform3fv(at('hole'), rgb(palette.hole ?? '#ffffff'));
-  gl.uniform3fv(at('mark'), rgb(palette.mark));
-  gl.uniform3fv(at('light'), rgb(palette.light));
-  gl.uniform3fv(at('tint'), rgb(palette.tint));
-  gl.uniform1f(at('holes'), palette.hole ? 1 : 0);
-  gl.uniform1f(at('dropout'), palette.dropout ? 1 : 0);
+  const recolour = (p: Palette) => {
+    gl.uniform3fv(at('print'), rgb(p.print));
+    gl.uniform3fv(at('hole'), rgb(p.hole ?? '#ffffff'));
+    gl.uniform3fv(at('mark'), rgb(p.mark));
+    gl.uniform3fv(at('light'), rgb(p.light));
+    gl.uniform3fv(at('tint'), rgb(p.tint));
+    gl.uniform1f(at('holes'), p.hole ? 1 : 0);
+    gl.uniform1f(at('dropout'), p.dropout ? 1 : 0);
+  };
+  recolour(palette);
   const scanAt = at('scan');
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -202,6 +207,7 @@ function webglPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePainte
   let data = new Float32Array(FLOATS * 256);
   return {
     kind: 'webgl',
+    recolour,
     resize(width, height) {
       const d = density();
       canvas.width = Math.round((width + BLEED * 2) * d);
@@ -253,6 +259,9 @@ function canvasPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePaint
   let d = 1;
   return {
     kind: 'canvas',
+    recolour(next) {
+      palette = next;
+    },
     resize(width, height) {
       d = density();
       canvas.width = Math.round((width + BLEED * 2) * d);
@@ -318,7 +327,7 @@ export function paletteFrom(element: Element): Palette {
   return {
     print: read('--print'),
     hole: read('--hole') === 'none' ? null : read('--hole'),
-    mark: read('--navy'),
+    mark: read('--mark'),
     light: read('--light'),
     tint: read('--bluff'),
     dropout: read('--dropout') === '1',

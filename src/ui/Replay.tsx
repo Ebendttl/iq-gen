@@ -5,6 +5,9 @@ import type { RunEvent } from '../engine/events';
 import type { RunState } from '../engine/reducer';
 import { buildTimeline, PACE, plotAt, stateAt, stops, type Moment, type Timeline } from '../replay/timeline';
 import { ALL_SCANNED, createPainter, paletteFrom, strength, type Bubble, type BubblePainter } from './bubbles';
+import { InkName } from './Controls';
+import { scratch } from './sound';
+import { onTheme } from './theme';
 import { curves, plotFrame, plotX, plotY, settle, spread, type Curve, type PlotFrame, type Point } from './plot';
 
 interface Props {
@@ -206,15 +209,20 @@ export function Replay({ events, notice, sample }: Props) {
     if (!canvas.current || !field.current || !stage.current) return;
     painter.current = createPainter(canvas.current, paletteFrom(field.current));
     const observer = new ResizeObserver(measure);
+    const offTheme = onTheme(() => {
+      if (field.current) painter.current?.recolour(paletteFrom(field.current));
+      show(clock.current);
+    });
     observer.observe(field.current);
     observer.observe(stage.current);
     for (const row of stage.current.querySelectorAll('.row')) observer.observe(row);
     return () => {
+      offTheme();
       observer.disconnect();
       painter.current?.destroy();
       painter.current = null;
     };
-  }, [measure]);
+  }, [measure, show]);
 
   // The clock runs only while playing and only while on screen.
   useEffect(() => {
@@ -224,7 +232,12 @@ export function Replay({ events, notice, sample }: Props) {
       // A background tab returns with a huge gap; do not skip the story.
       const step = Math.min(0.1, (now - last) / 1000);
       last = now;
-      show(clock.current + step);
+      const from = clock.current;
+      show(from + step);
+      for (const cell of timeline.cells.values()) {
+        if (cell.gradedAt !== null && cell.gradedAt > from && cell.gradedAt <= clock.current) scratch(0.06);
+      }
+      if (timeline.moments.some((m) => m.struck - PACE.strike > from && m.struck - PACE.strike <= clock.current)) scratch(0.7);
       if (clock.current >= timeline.duration) setPlaying(false);
       else id = requestAnimationFrame(tick);
     });
@@ -403,7 +416,9 @@ export function Replay({ events, notice, sample }: Props) {
           <dd>a low mark</dd>
         </div>
         <div>
-          <dt className="key__bluff">Orange</dt>
+          <dt className="key__bluff">
+              <InkName capital />
+            </dt>
           <dd>a bluffer, shown only after marking</dd>
         </div>
         <div>

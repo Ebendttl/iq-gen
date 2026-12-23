@@ -3,7 +3,9 @@
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 import { NONE_SCANNED } from './bubbles';
+import { Controls, InkName } from './Controls';
 import { NameGrid, type ScanLight } from './NameGrid';
+import { scannerHum } from './sound';
 
 /** Screens of scrolling the light takes to cross the sheet. The rest of the pin is for reading. */
 const SWEEP = 0.8;
@@ -15,6 +17,7 @@ const SWEEP = 0.8;
 export function Hero({ role }: { role: string }) {
   const hero = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
+  const pencil = useRef<HTMLCanvasElement>(null);
   const light = useRef<ScanLight>({ y: NONE_SCANNED, moved: null });
 
   useEffect(() => {
@@ -22,6 +25,7 @@ export function Hero({ role }: { role: string }) {
     const sheet = pin.current;
     if (!outer || !sheet || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
+    let before = 0;
     const update = () => {
       frame = 0;
       const screen = window.innerHeight;
@@ -31,6 +35,8 @@ export function Hero({ role }: { role: string }) {
       sheet.style.setProperty('--pin', `${top}px`);
       const travelled = (top - outer.getBoundingClientRect().top) / (screen * SWEEP);
       const p = Math.max(0, Math.min(1, travelled));
+      if (p !== before) scannerHum(Math.abs(p - before) * 14);
+      before = p;
       const line = height - p * (Math.min(height, screen) + 60);
       sheet.style.setProperty('--line', `${line}px`);
       sheet.dataset.scan = p <= 0 ? 'before' : p >= 1 ? 'after' : 'during';
@@ -61,6 +67,7 @@ export function Hero({ role }: { role: string }) {
             <Link className="top__name" href="/">
               IQ Gen
             </Link>
+            <Controls />
             <nav aria-label="Site">
               <Link href="/method">Method</Link>
               <a href="https://github.com/Ebendttl/iq-gen">Code</a>
@@ -72,20 +79,23 @@ export function Hero({ role }: { role: string }) {
               IQ Gen writes eight questions for a job, then puts them to simulated candidates. Some have done the work. Some only sound like it. Questions
               that can’t tell them apart are struck out.
             </p>
-            <a className="button" href="#run">
-              Watch a sample run
-            </a>
-            <p className="hero__note">Still being tested. No results are published yet, and you can’t start your own run yet.</p>
+            <div className="hero__go">
+              <a className="button" href="#run">
+                Watch a sample run
+              </a>
+              <p>Still being tested. No results are published yet, and you can’t start your own run yet.</p>
+            </div>
           </div>
         </div>
-        <NameGrid initial={role} light={light} />
+        <NameGrid initial={role} light={light} pencilCanvas={pencil} />
         <div className="scan">
           <div className="scan__words">
-            <p className="scan__big">The scanner can’t see orange. Only the marks are left.</p>
+            <p className="scan__big">The scanner can’t see <InkName />. Only the marks are left.</p>
             <p>The marker here is just as blind. It scores each answer without knowing who gave it, or which questions were planted to fail.</p>
           </div>
         </div>
         <div className="lamp" aria-hidden="true" />
+        <canvas className="pencil" ref={pencil} aria-hidden="true" />
       </div>
     </section>
   );

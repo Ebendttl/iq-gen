@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo, B612_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { THEME_SCRIPT } from '../src/ui/theme';
 import './globals.css';
 
 const form = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-form', display: 'swap' });
@@ -16,6 +17,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     // Wallet and other extensions add attributes to <html> before React starts.
     <html lang="en" suppressHydrationWarning className={`${form.variable} ${boxes.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );
