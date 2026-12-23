@@ -3,6 +3,7 @@ import { replay } from '../src/engine/reducer';
 import { smoothMarks } from '../src/engine/stats';
 import { recordings } from '../src/recordings';
 import { buildTimeline, plotAt, stateAt, stops } from '../src/replay/timeline';
+import { statusLine } from '../src/ui/Replay';
 
 const { events } = recordings()[0]!;
 const timeline = buildTimeline(events);
@@ -63,5 +64,15 @@ describe('smoothMarks', () => {
   it('says nothing where there is nobody', () => {
     expect(smoothMarks([], 0.5)).toBeNull();
     expect(smoothMarks([{ ability: 0, score: 5 }], 1)).toBeNull();
+  });
+});
+
+describe('the line above the sheet', () => {
+  it('counts the questions left before the log has announced the winners', () => {
+    const last = timeline.moments.at(-1)!;
+    const early = stateAt(timeline, last.struck - 0.05);
+    expect(early.outcome).toBeFalsy();
+    const kept = replay(events).outcome!.winners.length;
+    expect(statusLine(early, last, 'struck', 0, 0)).toBe(`${kept} questions left at the end.`);
   });
 });

@@ -485,12 +485,12 @@ function Axes({ frame, width, height }: { frame: PlotFrame; width: number; heigh
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-function statusLine(state: RunState, moment: Moment | null, phase: Scene['phase'], marked: number, planned: number): string {
+export function statusLine(state: RunState, moment: Moment | null, phase: Scene['phase'], marked: number, planned: number): string {
   if (state.status === 'idle' || state.round === 0) return 'Writing eight questions. Two are planted: weak ones that should lose.';
   if (phase === 'plot') return 'One line per question. A good one climbs: bluffers score low, people who did the work score high.';
   const dropped = Object.values(state.droppedIn).filter((r) => r === (moment?.round ?? state.round)).length;
   if (phase === 'struck') {
-    return dropped > 0 ? `${count(dropped, 'question')} out. The rest meet a fresh set of candidates.` : `${count(state.outcome?.winners.length ?? 0, 'question')} left at the end.`;
+    return dropped > 0 ? `${count(dropped, 'question')} out. The rest meet a fresh set of candidates.` : `${count(state.questions.length - Object.keys(state.droppedIn).length, 'question')} left at the end.`;
   }
   return `Round ${state.round}. ${marked} of ${planned} answers marked. The marker never sees who is bluffing.`;
 }
