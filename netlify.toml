@@ -1,4 +1,8 @@
-# the-iq-gen.netlify.app stays on version 1 for people who already have that link.
-# An "ignore" command that succeeds tells Netlify to skip the build, so no push replaces it.
+# the-iq-gen.netlify.app is on CVs already sent out, so it stays live and is built
+# from the same branch as Vercel. Both addresses always show the same site.
 [build]
-  ignore = "exit 0"
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

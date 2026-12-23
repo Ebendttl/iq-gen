@@ -8,7 +8,7 @@ IQ Gen writes interview questions for a job, then tests them. Simulated candidat
 
 > **Results: pending.** The method has not passed its own test yet. Early runs failed and it was changed. Everything on the site is labelled sample data, and results will be published here and on `/method`, including poor ones.
 
-The version at [the-iq-gen.netlify.app](https://the-iq-gen.netlify.app/) is version 1, a simple question generator, kept online as it was. This repository now holds version 2, a rebuild, which has no public address yet.
+**See it live:** [the-iq-gen.netlify.app](https://the-iq-gen.netlify.app/)
 
 ## The idea
 
@@ -46,7 +46,7 @@ flowchart LR
 - **Runs resume without paying twice.** Each model call has a key. A finished call is read from the log and never made again, and running out of quota pauses a run.
 - **The statistics are plain, tested TypeScript**: outscore probability, bootstrap ranges and comparisons between questions. See [src/engine/stats.ts](src/engine/stats.ts).
 - **Model names live in one file**: [src/engine/config.ts](src/engine/config.ts).
-- **Sample data can't pass for a result.** It is labelled wherever it appears, and a public production build fails if no real run exists.
+- **Sample data can't pass for a result.** Every view labels it, a test fails if one stops, and real runs replace it as soon as there are any.
 
 The site is Next.js, React and strict TypeScript, with three.js loaded only when it's needed.
 
