@@ -238,3 +238,8 @@ nextjs-portal {
 .film .corner {
   background: radial-gradient(62% 48% at 14% 104%, #131422 55%, rgb(19 20 34 / 0) 100%);
 }
+
+.film .sample[data-dark] {
+  background: #131422;
+  color: #f4f5ff;
+}

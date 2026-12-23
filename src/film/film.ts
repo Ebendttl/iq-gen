@@ -562,6 +562,8 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
         if (labelled.has(shot.id) && !(shot.id === 'end' && seconds - shot.from > 3.6)) numbers = true;
       }
       tag.style.display = numbers ? '' : 'none';
+      // On the pale end sheet a pale label disappears.
+      tag.toggleAttribute('data-dark', [...reels.values()].some((r) => r.shot.id === 'end' && seconds >= r.shot.from));
       // The 3D plot has its axis along the bottom, so there the label goes to the top.
       const top = [...reels.values()].some((r) => r.shot.id === 'walls' && seconds >= r.shot.from && seconds < r.to);
       tag.style.cssText += top ? 'top:28px;bottom:auto' : 'top:auto;bottom:24px';
