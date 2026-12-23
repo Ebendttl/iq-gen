@@ -1,0 +1,76 @@
+/** Every model ID, price and budget number lives here and nowhere else. */
+
+export type Thinking = 'minimal' | 'low' | 'medium' | 'high';
+export type Job = 'write' | 'answer' | 'grade';
+
+export interface ModelChoice {
+  id: string;
+  thinking: Thinking;
+  /** Per-attempt timeout. */
+  timeoutMs: number;
+  maxOutputTokens: number;
+}
+
+export type ModelPlan = Record<Job, ModelChoice>;
+
+/** IDs checked against the Gemini models page on 2026-12-23. */
+export const MODELS: ModelPlan = {
+  write: { id: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+  answer: { id: 'gemini-3.5-flash-lite', thinking: 'minimal', timeoutMs: 30_000, maxOutputTokens: 6_000 },
+  grade: { id: 'gemini-3.8-flash', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+};
+
+/** USD per million tokens. Thinking tokens are billed as output. */
+export interface Price {
+  input: number;
+  output: number;
+}
+
+/** Standard-tier list prices from the Gemini pricing page, read 2026-12-23. */
+export function priceOf(model: string, at: Date): Price | null {
+  switch (model) {
+    case 'gemini-4-hydrogen':
+      return { input: 1.5, output: 7.5 };
+    case 'gemini-3.8-flash':
+      // Introductory price ends with 2026.
+      return at < new Date('2027-01-01T00:00:00Z') ? { input: 0.75, output: 3.75 } : { input: 1.5, output: 7.5 };
+    case 'gemini-3.5-flash-lite':
+      return { input: 0.3, output: 2.5 };
+    default:
+      return null;
+  }
+}
+
+export type CandidateKind = 'capable' | 'middling' | 'junior' | 'bluffer';
+
+export interface RoundPlan {
+  /** Fresh candidates per kind. */
+  cast: Record<CandidateKind, number>;
+}
+
+export const PLAN = {
+  questions: 8,
+  controls: 2,
+  competencies: 5,
+  itemsPerCompetency: 4,
+  /** Questions kept after round 1. */
+  keepAfterFirst: 4,
+  /** Round 1: 8 x 10 = 80 answers. Round 2: 4 x 8 = 32. */
+  opening: [
+    { cast: { capable: 4, middling: 1, junior: 1, bluffer: 4 } },
+    { cast: { capable: 3, middling: 1, junior: 1, bluffer: 3 } },
+  ] satisfies [RoundPlan, RoundPlan],
+  /** Final round spends what is left: 2 x 9 or 3 x 6 = 18 answers. */
+  final: {
+    2: { cast: { capable: 4, middling: 1, junior: 0, bluffer: 4 } },
+    3: { cast: { capable: 3, middling: 0, junior: 0, bluffer: 3 } },
+  } satisfies Record<2 | 3, RoundPlan>,
+  bootstrapSamples: 2_000,
+} as const;
+
+export const LIMITS = {
+  roleChars: 80,
+  questionChars: 400,
+  concurrency: 12,
+  maxAttempts: 6,
+} as const;
