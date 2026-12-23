@@ -224,6 +224,7 @@ canvas {
   align-items: center;
   gap: 7px;
   min-height: 44px;
+  white-space: nowrap;
   font-size: 20px;
   font-weight: 800;
   font-stretch: 118%;
@@ -240,6 +241,9 @@ canvas {
 .top nav {
   display: flex;
   margin-left: auto;
+}
+.top nav .top__wide {
+  display: none;
 }
 .top nav a,
 .top__tour {
@@ -344,6 +348,16 @@ canvas {
   margin-left: auto;
   font-size: 15px;
   font-weight: 500;
+}
+.namegrid__label > span[data-changed] {
+  display: block;
+  margin-left: 0;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.namegrid__label > :is(label, .mic) {
+  flex: none;
+  white-space: nowrap;
 }
 .namegrid__boxes {
   --pitch: calc(100cqw / var(--columns));
@@ -1222,39 +1236,6 @@ input[type='range']::-moz-range-thumb {
   line-height: 1.06;
 }
 
-.left .left__more {
-  margin-top: clamp(8px, 2svh, 24px);
-  border-color: var(--on-cool);
-  background: var(--on-cool);
-  color: var(--cool);
-}
-@media (hover: hover) {
-  .left .left__more:hover {
-    background: transparent;
-    color: var(--on-cool);
-  }
-}
-.foot {
-  display: flex;
-  justify-content: space-between;
-  padding: 34px var(--edge) 44px;
-  background: var(--sheet);
-  font-weight: 500;
-  flex-direction: column;
-  gap: 14px;
-}
-.foot p {
-  max-width: 62ch;
-}
-.foot nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-}
-.foot a {
-  min-height: 44px;
-}
-
 /* The tour: everything dims but the part being talked about, which stays usable. */
 .tour__hole {
   position: fixed;
@@ -1428,6 +1409,13 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
+/* Beside the sheet, the questions appear when the run writes them. Under it, on a phone, nobody would see that happen. */
+@media (min-aspect-ratio: 3 / 2) and (max-height: 479px), (min-width: 861px) and (min-height: 480px) {
+  .row__text > [data-blank] {
+    visibility: hidden;
+  }
+}
+
 /* A phone held sideways: words on one side, pictures on the other. */
 @media (min-aspect-ratio: 3 / 2) and (max-height: 479px) {
   .hero__pin {
@@ -1549,10 +1537,6 @@ input[type='range']::-moz-range-thumb {
   .tools__inks {
     margin-right: 6px;
   }
-  .tools .ink {
-    display: grid;
-    width: 32px;
-  }
   .tool {
     width: 38px;
   }
@@ -1585,8 +1569,11 @@ input[type='range']::-moz-range-thumb {
   .namegrid__label {
     padding-bottom: 0;
   }
-  .namegrid__label > span {
+  .namegrid__label > span,
+  .namegrid__label > span[data-changed] {
     display: block;
+    margin-left: auto;
+    font-size: 15px;
   }
   .namegrid__well {
     flex: 1;
@@ -1766,10 +1753,6 @@ input[type='range']::-moz-range-thumb {
   .left__odds {
     grid-column: auto;
   }
-  .foot {
-    flex-direction: row;
-    gap: 32px;
-  }
 }
 
 /* Short windows, such as a laptop with Windows scaling at 150%: everything tightens so each scene still fits. */
@@ -1836,6 +1819,33 @@ input[type='range']::-moz-range-thumb {
   .walls__words {
     padding-top: 18px;
     gap: 10px;
+  }
+}
+
+/* Below this the first bar keeps the phone's single dot, the next ink. */
+@media (min-width: 1000px) and (min-height: 480px) {
+  .tools .ink {
+    display: grid;
+    width: 32px;
+  }
+}
+/* The first bar has room for Method here. Narrower screens find it in the bar that scrolling up brings, and in the footer. */
+@media (min-width: 1200px) and (min-height: 480px) {
+  .top nav .top__wide {
+    display: inline-flex;
+  }
+}
+@media (min-width: 1000px) and (max-width: 1360px) and (min-height: 480px) {
+  .top nav a,
+  .top__tour {
+    padding-left: 12px;
+    font-size: 16px;
+  }
+  .tools .ink {
+    width: 28px;
+  }
+  .tool {
+    width: 34px;
   }
 }
 

@@ -244,7 +244,9 @@ export function NameGrid({ initial, light, pencilCanvas }: { initial: string; li
     <div className="namegrid">
       <div className="namegrid__label">
         <label htmlFor="role">Job title</label>
-        <span>Type it, or fill in the bubbles.</span>
+        <span data-changed={role.trim().toLowerCase() !== initial.toLowerCase() || undefined} role="status">
+          {role.trim().toLowerCase() === initial.toLowerCase() ? 'Type it, or fill in the bubbles.' : 'The sample run below won’t change.'}
+        </span>
         <Dictate onHeard={(said) => setRole(cleanRole(said))} />
       </div>
       <div className="namegrid__boxes">
