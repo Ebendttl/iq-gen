@@ -1,5 +1,5 @@
 /** Runs the engine from the command line.
- *  npm run engine -- --role "Nurse" [--role "Chef"] [--seed s] [--question "..."]
+ *  npm run engine -- --role "Nurse" [--role "Chef"] [--seed s] [--question "..."] [--control "..." --control "..."]
  *    [--write id] [--inventory id] [--answer id] [--grade id] [--grade-thinking low]
  *    [--rpm model=5] [--concurrency 8] [--resume runs/x.jsonl] */
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
@@ -17,6 +17,8 @@ const { values: args } = parseArgs({
     role: { type: 'string', multiple: true, default: [] },
     seed: { type: 'string', default: 'a' },
     question: { type: 'string' },
+    control: { type: 'string', multiple: true, default: [] },
+    attempts: { type: 'string' },
     write: { type: 'string' },
     inventory: { type: 'string' },
     answer: { type: 'string' },
@@ -68,6 +70,7 @@ const model = createGemini({
   plan,
   rpm: Object.fromEntries(args.rpm.map((r) => [r.split('=')[0], Number(r.split('=')[1])])),
   onRetry: (note) => say(`retry: ${note}`),
+  ...(args.attempts ? { maxAttempts: Number(args.attempts) } : {}),
   ...(args.concurrency ? { concurrency: Number(args.concurrency) } : {}),
 });
 
@@ -78,7 +81,7 @@ await Promise.all(
       say(`${role}: ${event.key}`);
     });
     try {
-      await executeRun(log, model, { role, seed: args.seed, visitorQuestion: args.question ?? null });
+      await executeRun(log, model, { role, seed: args.seed, visitorQuestion: args.question ?? null, ...(args.control.length ? { controls: args.control } : {}) });
       const events = await log.read();
       console.log(`${report(replay(events), events)}\nlog: ${path}`);
     } catch (error) {

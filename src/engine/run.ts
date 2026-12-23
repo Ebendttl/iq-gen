@@ -4,16 +4,18 @@ import { LIMITS, PLAN, type Job, type RoundPlan } from './config';
 import { CONTROL_QUESTIONS } from './controls';
 import type { Candidate, EventBody, EventLog, EventType, Grade, Question, QuestionResult, RunEvent } from './events';
 import { ModelError, type Model } from './model';
-import { answersPrompt, competenciesPrompt, gradePrompt, guidePrompt, inventoryPrompt, questionsPrompt, type Prompt } from './prompts';
+import { answersPrompt, competenciesPrompt, gradePrompt, guidePrompt, inventoryPrompt, questionsPrompt, readingsPrompt, type Prompt } from './prompts';
 import { quoteAppears } from './quote';
 import { rngFor, shuffle } from './random';
-import { answersOut, CompetenciesOut, GradesOut, GuideOut, InventoryOut, questionsOut, type Competency, type InventoryItem } from './schemas';
+import { answersOut, CompetenciesOut, GradesOut, GuideOut, InventoryOut, questionsOut, readingsOut, type Competency, type InventoryItem } from './schemas';
 import { compareQuestions, mean, outscoreInterval, outscoreProbability } from './stats';
 
 export interface RunInput {
   role: string;
   seed: string;
   visitorQuestion?: string | null;
+  /** Fixes the control questions. Otherwise the seed picks them. */
+  controls?: string[];
 }
 
 export class RunRefused extends Error {
@@ -50,9 +52,10 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
     role: input.role.trim().slice(0, LIMITS.roleChars),
     seed: input.seed,
     visitorQuestion: input.visitorQuestion?.trim().slice(0, LIMITS.questionChars) || null,
+    controls: input.controls ?? shuffle(rngFor(input.seed, 'controls/pick'), CONTROL_QUESTIONS).slice(0, PLAN.controls),
     models: model.plan,
   }));
-  const { role, seed, visitorQuestion } = start.data;
+  const { role, seed, visitorQuestion, controls } = start.data;
 
   const { competencies } = (
     await once('competencies', 'competencies.ready', async () => {
@@ -68,6 +71,14 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
     prepareQuestions(role, seed, competencies, visitorQuestion),
     prepareInventory(role, competencies),
   ]);
+
+  const { readings } = (
+    await once('questions/read', 'questions.read', async () => {
+      const { value, usage } = await ask('grade', readingsPrompt(role, questions.map((q) => q.text)), readingsOut(questions.length));
+      return { readings: value.readings.map((r) => ({ questionId: questions[r.question - 1]!.id, asksFor: r.asksFor, counts: r.counts })), usage };
+    })
+  ).data;
+  const readingOf = new Map(readings.map((r) => [r.questionId, r]));
 
   const scores = new Map<string, Scored[]>(questions.map((q) => [q.id, []]));
 
@@ -145,7 +156,7 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
     const rng = rngFor(seed, key);
     const labels = shuffle(rng, 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('')).slice(0, pending.length);
     const sheet = shuffle(rng, pending).map((p, i) => ({ ...p, label: labels[i]! }));
-    const { value, usage } = await ask('grade', gradePrompt(role, competencies, question.text, sheet), GradesOut);
+    const { value, usage } = await ask('grade', gradePrompt(role, competencies, question.text, readingOf.get(question.id)!, sheet), GradesOut);
     const marks = new Map(value.grades.map((g) => [g.label.trim(), g]));
     const grades: Grade[] = [];
     const rejected: { candidateId: string; why: string }[] = [];
@@ -210,7 +221,7 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
       const rng = rngFor(seed, 'controls');
       const pool: Omit<Question, 'id'>[] = [
         ...written.data.questions.map((q) => ({ ...q, source: 'generated' as const })),
-        ...shuffle(rng, CONTROL_QUESTIONS).slice(0, PLAN.controls).map((text) => ({ text, source: 'control' as const, competency: null })),
+        ...controls.map((text) => ({ text, source: 'control' as const, competency: null })),
         ...(visitor ? [{ text: visitor, source: 'visitor' as const, competency: null }] : []),
       ];
       return { questions: shuffle(rng, pool).map((q, i) => ({ id: `q${i + 1}`, ...q })) };

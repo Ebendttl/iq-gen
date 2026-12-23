@@ -85,6 +85,7 @@ function apply(state: RunState, event: RunEvent): RunState {
     case 'competencies.ready':
       return { ...state, competencies: event.data.competencies, totals: spend(state.totals, event.data.usage) };
     case 'questions.written':
+    case 'questions.read':
     case 'inventory.ready':
       return { ...state, totals: spend(state.totals, event.data.usage) };
     case 'questions.ready':

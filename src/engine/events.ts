@@ -47,10 +47,11 @@ export interface Guide {
 }
 
 export interface EventBody {
-  'run.started': { role: string; seed: string; visitorQuestion: string | null; models: ModelPlan };
+  'run.started': { role: string; seed: string; visitorQuestion: string | null; controls: string[]; models: ModelPlan };
   'competencies.ready': { competencies: Competency[]; usage: Usage };
   'questions.written': { questions: { text: string; competency: number }[]; usage: Usage };
   'questions.ready': { questions: Question[] };
+  'questions.read': { readings: { questionId: string; asksFor: string; counts: string }[]; usage: Usage };
   'inventory.ready': { competency: number; items: InventoryItem[]; usage: Usage };
   'round.started': { round: number; questionIds: string[]; candidates: Candidate[] };
   'answers.ready': { round: number; candidateId: string; answers: { questionId: string; text: string }[]; usage: Usage };

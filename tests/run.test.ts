@@ -47,7 +47,11 @@ describe('a whole run', () => {
 describe('blindness', () => {
   it('never tells the grader who is who or which questions are controls', async () => {
     const { calls, events } = await complete();
-    const grading = calls.filter((c) => c.job === 'grade');
+    const reading = calls.filter((c) => c.system.startsWith('You read interview questions'));
+    const answering = calls.filter((c) => c.job === 'answer');
+    const grading = calls.filter((c) => c.job === 'grade' && !reading.includes(c));
+    expect(reading).toHaveLength(1);
+    for (const { system, input } of [...reading, ...answering]) expect(`${system}\n${input}`).not.toMatch(/\bcontrols?\b|weak question|trick|generic question/i);
     const ids = events.flatMap((e) => (e.type === 'round.started' ? e.data.candidates.map((c) => c.id) : []));
     expect(grading.length).toBeGreaterThan(10);
     for (const { system, input } of grading) {
@@ -88,7 +92,7 @@ describe('failure and resuming', () => {
 
   it('resumes past a failure that was already recorded', async () => {
     let failed = false;
-    const first = await complete({ fail: (c) => c.job === 'grade' && !failed && (failed = true) });
+    const first = await complete({ fail: (c) => c.system.startsWith('You mark') && !failed && (failed = true) });
     const { model, calls } = fakeModel();
     await executeRun(memoryLog(first.events), model, input);
     expect(calls).toHaveLength(0);
@@ -97,7 +101,7 @@ describe('failure and resuming', () => {
 
 describe('thin or partial evidence', () => {
   it('treats an answer sheet with gaps or repeats as unusable', () => {
-    const sheet = (...questions: number[]) => ({ answers: questions.map((question) => ({ question, answer: 'x' })) });
+    const sheet = (...questions: number[]) => ({ answers: questions.map((question) => ({ question, asked: 'x', answer: 'x' })) });
     expect(answersOut(3).safeParse(sheet(3, 1, 2)).success).toBe(true);
     expect(answersOut(3).safeParse(sheet(1)).success).toBe(false);
     expect(answersOut(3).safeParse(sheet(1, 1, 2)).success).toBe(false);

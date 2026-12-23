@@ -44,10 +44,15 @@ function reply({ job, system, input }: FakeCall, misquote: boolean): unknown {
     return {
       answers: asked.map((line, i) => ({
         question: i + 1,
+        asked: 'something',
         // Generated questions reveal experience; everything else sounds the same from anyone.
         answer: line.includes('Generated') ? `I have done this ${insider} times over the years.` : 'I am a hard worker who loves a challenge.',
       })),
     };
+  }
+  if (system.startsWith('You read interview questions')) {
+    const count = input.split('\n').filter((l) => /^\d+\. /.test(l)).length;
+    return { readings: Array.from({ length: count }, (_, i) => ({ question: i + 1, asksFor: 'An account.', counts: 'The account.' })) };
   }
   if (job === 'grade') {
     return {

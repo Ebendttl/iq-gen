@@ -42,10 +42,32 @@ export const InventoryOut = z.object({
 });
 
 /** Every question must be answered once. A partial set is a failed call, not a short answer sheet. */
+/** What a question asks for, read from its wording before anyone answers it. */
+export const readingsOut = (count: number) =>
+  z.object({
+    readings: z
+      .array(
+        z.object({
+          question: z.number().int().min(1).max(count),
+          asksFor: text.describe('What the person is asked to supply. One sentence.'),
+          counts: text.describe('What in an answer would respond to that. One sentence.'),
+        }),
+      )
+      .min(count)
+      .max(count)
+      .refine((all) => new Set(all.map((r) => r.question)).size === count, 'each question must be read once'),
+  });
+
 export const answersOut = (count: number) =>
   z.object({
     answers: z
-      .array(z.object({ question: z.number().int().min(1).max(count), answer: text }))
+      .array(
+        z.object({
+          question: z.number().int().min(1).max(count),
+          asked: text.describe('What this question asks the person to supply. Under 12 words.'),
+          answer: text,
+        }),
+      )
       .min(count)
       .max(count)
       .refine((all) => new Set(all.map((a) => a.question)).size === count, 'each question must be answered once'),
