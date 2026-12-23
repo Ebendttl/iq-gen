@@ -54,7 +54,12 @@ async function open(ids: string[]): Promise<{ page: Page; cdp: CDPSession }> {
   await page.evaluate(() => window.film!.ready());
   await settle(15);
   log(ids + ' settled');
-  return { page, cdp: await page.context().newCDPSession(page) };
+  const cdp = await page.context().newCDPSession(page);
+  // A session of its own doesn't know the page's scale, and would hand back a shrunken copy.
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: scale, mobile: false });
+  const got = widthOf(await shoot(cdp));
+  if (got !== 1920 * scale) throw new Error(`Frames come out ${got} wide and should be ${1920 * scale}.`);
+  return { page, cdp };
 }
 
 const tick = (n: number) => Math.round(((n + 1) * 1000) / FPS) - Math.round((n * 1000) / FPS);
@@ -65,6 +70,12 @@ async function draw(page: Page, n: number): Promise<void> {
 }
 const shoot = async (cdp: CDPSession) =>
   Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 97, optimizeForSpeed: true })).data, 'base64');
+
+/** Reads the width from a JPEG's frame header. */
+function widthOf(jpeg: Buffer): number {
+  for (let i = 2; i < jpeg.length; i += 2 + jpeg.readUInt16BE(i + 2)) if (jpeg[i + 1]! >= 0xc0 && jpeg[i + 1]! <= 0xc2) return jpeg.readUInt16BE(i + 7);
+  return 0;
+}
 
 /** Frames of motion a still needs before it. */
 const RUN_UP: Record<string, number> = { hook: 24, job: 150, walls: 45, phones: 30 };
@@ -94,7 +105,8 @@ if (mode === 'stills') {
     const { page, cdp } = await open([id]);
     const first = Math.round(SHOTS[i]!.from * FPS);
     const last = Math.round(endOf(i) * FPS);
-    const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS / step), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv444p', '-threads', '2', `${out}/shots/${id}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
+    // No looking ahead: at this size x264 would hold more than a gigabyte of frames.
+    const ffmpeg = spawn('ffmpeg', ['-v', 'error', '-y', '-threads', '1', '-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(FPS / step), '-i', '-', '-c:v', 'libx264', '-preset', 'ultrafast', '-tune', 'zerolatency', '-crf', '9', '-pix_fmt', 'yuv444p', '-threads', '2', `${out}/shots/${id}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] });
     for (let n = first; n < last; n++) {
       await draw(page, n);
       if ((n - first) % step) continue;

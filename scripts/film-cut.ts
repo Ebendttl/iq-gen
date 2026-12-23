@@ -17,7 +17,8 @@ const ffmpeg = (...args: string[]) => execFileSync('ffmpeg', ['-v', 'error', '-y
 SHOTS.forEach((s, i) => {
   const file = `${from}/${s.id}.mp4`;
   if (!existsSync(file)) throw new Error(`${file} is missing. Film it with: npx tsx scripts/film.ts shot ${s.id}`);
-  const frames = Number(execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=nb_frames', '-of', 'csv=p=0', file]).toString());
+  const [width, frames] = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,nb_frames', '-of', 'csv=p=0', file]).toString().split(',').map(Number);
+  if (width !== 3840) throw new Error(`${s.id} is ${width} wide, not 4K.`);
   const wanted = Math.round(endOf(i) * FPS) - Math.round(s.from * FPS);
   if (frames !== wanted) throw new Error(`${s.id} has ${frames} frames and needs ${wanted}, so the sound would slip.`);
 });
