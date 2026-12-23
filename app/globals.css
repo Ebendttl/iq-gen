@@ -1222,6 +1222,18 @@ input[type='range']::-moz-range-thumb {
   line-height: 1.06;
 }
 
+.left .left__more {
+  margin-top: clamp(8px, 2svh, 24px);
+  border-color: var(--on-cool);
+  background: var(--on-cool);
+  color: var(--cool);
+}
+@media (hover: hover) {
+  .left .left__more:hover {
+    background: transparent;
+    color: var(--on-cool);
+  }
+}
 .foot {
   display: flex;
   justify-content: space-between;
@@ -1241,28 +1253,6 @@ input[type='range']::-moz-range-thumb {
 }
 .foot a {
   min-height: 44px;
-}
-body:has(.plain) {
-  background: var(--sheet);
-}
-body:has(.plain) .top {
-  padding: 16px var(--edge) 0;
-}
-.plain {
-  display: grid;
-  justify-items: start;
-  gap: 28px;
-  min-height: 80svh;
-  align-content: start;
-  padding: 10svh var(--edge);
-}
-.plain h1 {
-  max-width: 9ch;
-  font-size: min(15vw, 22svh);
-}
-.plain p {
-  max-width: 44ch;
-  font-size: 20px;
 }
 
 /* The tour: everything dims but the part being talked about, which stays usable. */

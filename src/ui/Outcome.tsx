@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import type { RunState } from '../engine/reducer';
 
 const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 /** What the run left standing, with every reason not to trust it beside it. */
-export function Outcome({ final, sample }: { final: RunState; sample: boolean }) {
+export function Outcome({ final, sample, more }: { final: RunState; sample: boolean; more?: string }) {
   const outcome = final.outcome;
   if (!outcome) return null;
   const tied = outcome.comparisons.length > 0 && outcome.comparisons.every((c) => !c.separable);
@@ -34,6 +35,11 @@ export function Outcome({ final, sample }: { final: RunState; sample: boolean })
           </li>
         ))}
       </ol>
+      {more && (
+        <Link className="button left__more" href={more}>
+          Read every answer
+        </Link>
+      )}
     </section>
   );
 }

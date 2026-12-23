@@ -1,0 +1,314 @@
+/* Pages with an address of their own: a run, the method, the video, a lost link. Phone first. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--edge) 0;
+  background: var(--sheet);
+}
+.bar nav {
+  display: flex;
+  gap: 0 18px;
+}
+.bar nav a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.22em;
+}
+.bar nav a[aria-current] {
+  text-decoration: none;
+  font-weight: 800;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A run */
+.intro {
+  display: grid;
+  gap: 24px;
+  padding: 28px var(--edge) 48px;
+  background: var(--sheet);
+}
+.intro h1 {
+  max-width: 12ch;
+  font-size: clamp(52px, 9.4vw, 150px);
+  overflow-wrap: break-word;
+}
+.facts {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 24px;
+}
+.facts dt {
+  font-size: 15px;
+}
+.facts dd {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  font-weight: 600;
+}
+
+/* Every answer */
+.answers {
+  padding: clamp(64px, 11svh, 130px) var(--edge);
+  background: var(--sheet);
+}
+.answers > h2 {
+  font-size: clamp(52px, 9.4vw, 150px);
+}
+.lead {
+  max-width: 44ch;
+  padding: 18px 0 clamp(32px, 6svh, 60px);
+  font-size: 19px;
+  font-weight: 500;
+}
+.answers li {
+  padding: 30px 0 36px;
+  border-top: 2px solid var(--on-sheet);
+  scroll-margin-top: 12px;
+}
+.answers h3 {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  max-width: 1100px;
+  margin: 0;
+  font-size: clamp(24px, 2.6vw, 40px);
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1.1;
+  text-wrap: pretty;
+}
+.fate {
+  padding: 10px 0 0 44px;
+  font-weight: 600;
+}
+.pair {
+  display: grid;
+  gap: 14px;
+  padding-top: 20px;
+}
+.answer {
+  padding: 20px;
+  background: var(--navy);
+  color: var(--light);
+}
+:global([data-view='scanner']) .answer {
+  background: #23253f;
+}
+.answer header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.answer small {
+  display: block;
+  color: var(--mist);
+  font-size: 14px;
+  font-weight: 400;
+}
+.score {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 74px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--light);
+  color: var(--navy);
+  font-size: 24px;
+  font-weight: 800;
+}
+/* As on the plot: only bluffers take the ink's colour. */
+.answer[data-bluff] .score {
+  background: var(--bluff);
+}
+.outOf {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.said {
+  max-width: 62ch;
+  margin: 0;
+}
+.said mark {
+  background: rgb(244 245 255 / 0.16);
+  color: inherit;
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.reason {
+  max-width: 62ch;
+  padding-top: 12px;
+  color: var(--mist);
+  font-size: 15px;
+}
+.answers summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 14px;
+  font-weight: 700;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+.answers summary::before {
+  content: '+';
+  width: 1.1em;
+  font-size: 20px;
+}
+.answers details[open] summary::before {
+  content: '\2212';
+}
+
+/* Method */
+.method {
+  display: grid;
+  gap: clamp(44px, 8svh, 84px);
+  padding: 28px var(--edge) 80px;
+  background: var(--sheet);
+}
+.method h1 {
+  max-width: 10ch;
+  font-size: clamp(56px, 11vw, 170px);
+}
+.method h2 {
+  padding-bottom: 14px;
+  font-size: clamp(36px, 4.6vw, 72px);
+}
+.method p,
+.method ul {
+  max-width: 60ch;
+  font-size: 19px;
+}
+.method section {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.method ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.1em;
+}
+.method .status {
+  max-width: 64ch;
+  padding: 20px;
+  background: var(--navy);
+  color: var(--light);
+}
+:global([data-view='scanner']) .method .status {
+  background: #23253f;
+}
+.steps {
+  display: grid;
+  gap: 22px;
+  margin: 0 0 12px;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  counter-increment: step;
+}
+.steps li::before {
+  content: counter(step);
+  grid-row: span 2;
+  font-size: 46px;
+  font-weight: 800;
+  font-stretch: 74%;
+  line-height: 0.9;
+}
+.steps h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.lost {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+  min-height: calc(100svh - 56px);
+  padding: 20px var(--edge) 80px;
+  background: var(--sheet);
+  font-size: 20px;
+}
+.lost h1 {
+  max-width: 9ch;
+  font-size: min(17vw, 24svh);
+}
+
+@media (min-width: 600px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .answers h3 {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+  .fate,
+  .pair,
+  .answers details {
+    margin-left: 64px;
+    padding-left: 0;
+  }
+  .answers details .pair {
+    margin-left: 0;
+  }
+}
+@media (min-width: 861px) {
+  .intro {
+    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 1fr);
+    align-items: end;
+    gap: 40px;
+    padding-bottom: 64px;
+  }
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  /* Headings hang in their own column beside what they head. */
+  .method section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    column-gap: 48px;
+  }
+  .method section > * {
+    grid-column: 2;
+  }
+  .method section > h2 {
+    grid-column: 1;
+    grid-row: 1 / span 6;
+    max-width: 9ch;
+  }
+}
