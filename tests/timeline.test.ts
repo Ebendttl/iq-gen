@@ -44,9 +44,11 @@ describe('timeline', () => {
 });
 
 describe('sample data', () => {
-  it('cannot reach production', () => {
-    expect(() => recordings('production')).toThrow('Sample data must not go to production');
-    expect(recordings('preview')[0]!.kind).toBe('sample');
+  it('steps aside as soon as there is a real run', () => {
+    const sample = recordings()[0]!;
+    const real = { ...sample, slug: 'real', kind: 'recorded' as const };
+    expect(recordings([sample])).toEqual([sample]);
+    expect(recordings([sample, real])).toEqual([real]);
   });
 });
 

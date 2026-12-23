@@ -1,4 +1,5 @@
-# the-iq-gen.netlify.app stays on version 1 for people who already have that link.
-# An "ignore" command that succeeds tells Netlify to skip the build, so no push replaces it.
+# the-iq-gen.netlify.app is on CVs already sent out. Each production deploy there costs
+# credits, so Netlify skips every build. One last deploy will forward the address to
+# Vercel, and this rule goes back on after it.
 [build]
   ignore = "exit 0"

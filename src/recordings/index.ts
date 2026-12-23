@@ -18,11 +18,9 @@ const ALL: Recording[] = [
   },
 ];
 
-/** Samples are for development and previews. A production build without a real
- *  recording fails here rather than shipping one. */
-export function recordings(environment = process.env.VERCEL_ENV): Recording[] {
-  if (environment !== 'production') return ALL;
-  const real = ALL.filter((r) => r.kind === 'recorded');
-  if (real.length === 0) throw new Error('No real recordings to ship. Sample data must not go to production.');
-  return real;
+/** Real runs once there are any. Until then, samples, which every view must label as such:
+ *  tests/labels.test.tsx fails if one of them stops doing so. */
+export function recordings(all: Recording[] = ALL): Recording[] {
+  const real = all.filter((r) => r.kind === 'recorded');
+  return real.length > 0 ? real : all;
 }
