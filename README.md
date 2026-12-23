@@ -10,6 +10,10 @@ IQ Gen writes interview questions for a job, then tests them. Simulated candidat
 
 **See it live:** [iq-gen.vercel.app](https://iq-gen.vercel.app/)
 
+**Watch it:** [the demo film](https://iq-gen.vercel.app/demo), 67 seconds, up to 4K
+
+**Test it:** [the test guide](https://iq-gen.vercel.app/guide), about 11 minutes, with what to do and what to expect at each step
+
 ## The idea
 
 Most question generators stop at writing questions. That leaves out the hard part: does the question work? "What are your greatest strengths?" sounds reasonable, but someone who has never done the job can answer it well.
