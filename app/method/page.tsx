@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { recordings } from '../../src/recordings';
+import { SiteFooter } from '../../src/ui/SiteFooter';
 import { SiteHeader } from '../../src/ui/SiteHeader';
 import styles from '../../src/ui/pages.module.css';
 
@@ -64,6 +65,7 @@ export default function Method() {
           </ul>
         </section>
       </main>
+      <SiteFooter />
     </>
   );
 }

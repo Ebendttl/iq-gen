@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { SiteFooter } from '../src/ui/SiteFooter';
 import { SiteHeader } from '../src/ui/SiteHeader';
 import styles from '../src/ui/pages.module.css';
 
@@ -16,6 +17,7 @@ export default function NotFound() {
           Go to the home page
         </Link>
       </main>
+      <SiteFooter />
     </>
   );
 }

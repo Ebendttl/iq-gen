@@ -8,6 +8,7 @@ import { CopyLink } from '../../../src/ui/CopyLink';
 import { longDate, modelsOf, tookOf } from '../../../src/ui/facts';
 import { Outcome } from '../../../src/ui/Outcome';
 import { Replay } from '../../../src/ui/Replay';
+import { SiteFooter } from '../../../src/ui/SiteFooter';
 import { SiteHeader } from '../../../src/ui/SiteHeader';
 import styles from '../../../src/ui/pages.module.css';
 
@@ -79,9 +80,7 @@ export default async function RunPage(props: Props) {
         <Outcome final={final} sample={sample} />
         <Answers questions={answersOf(final)} />
       </main>
-      <footer className="foot">
-        <p>The candidates are simulated. This is not validated hiring science, and IQ Gen never scores real applicants.</p>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
