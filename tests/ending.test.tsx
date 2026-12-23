@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import Demo from '../app/demo/page';
+import GuidePage from '../app/guide/page';
 import Method from '../app/method/page';
 import NotFound from '../app/not-found';
 import Home from '../app/page';
@@ -16,6 +17,7 @@ const pages = {
   run: () => RunPage({ params: Promise.resolve({ slug }) }),
   method: async () => <Method />,
   demo: async () => <Demo />,
+  guide: async () => <GuidePage />,
   'not found': async () => <NotFound />,
 };
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
@@ -26,7 +28,7 @@ describe('every page ends the same way', () => {
       const html = renderToStaticMarkup(await page());
       expect(html.match(/<footer/g)).toHaveLength(1);
       const footer = html.slice(html.indexOf('<footer'));
-      expect(hrefs(footer)).toEqual(expect.arrayContaining(['/', `/runs/${slug}`, '/method', '/demo', '#top']));
+      expect(hrefs(footer)).toEqual(expect.arrayContaining(['/', `/runs/${slug}`, '/method', '/demo', '/guide', '#top']));
       expect(footer).toContain('This is not validated hiring science');
       expect(html).toContain('id="top"');
       expect(html).not.toContain('github.com');
