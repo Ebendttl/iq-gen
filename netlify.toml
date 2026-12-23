@@ -1,5 +1,23 @@
-# the-iq-gen.netlify.app is on CVs already sent out. Each production deploy there costs
-# credits, so Netlify skips every build. One last deploy will forward the address to
-# Vercel, and this rule goes back on after it.
+# The site lives at iq-gen.vercel.app. This address is on CVs already sent, so
+# it forwards every path there and keeps what follows the question mark.
 [build]
-  ignore = "exit 0"
+  command = "echo Nothing to build: this address only forwards."
+  publish = "netlify-forward"
+
+[build.environment]
+  # The repository holds a Next.js app, but Netlify is not the one building it.
+  NETLIFY_NEXT_PLUGIN_SKIP = "true"
+
+# The old version's own file name.
+[[redirects]]
+  from = "/index.html"
+  to = "https://iq-gen.vercel.app/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "https://iq-gen.vercel.app/:splat"
+  # Temporary, so browsers ask again if this ever needs to change.
+  status = 302
+  force = true
