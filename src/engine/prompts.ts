@@ -77,7 +77,7 @@ ${heard.length ? numbered(heard) : 'Nothing else.'}
 KNOWS NOTHING ABOUT
 ${never.length ? numbered(never) : 'Nothing listed.'}
 
-Answer each question the way a person in the room would: in the first person, as spoken words, 60 to 110 words. Answer what was asked. Use the one or two things from the record that fit it best and leave out the rest. Put things in your own words. Do not list what you know, and do not bring up gaps the question does not touch. Treat each question as if it were the only one asked. Never mention this record.`,
+There are ${questions.length} questions. Give ${questions.length} separate answers, one for each, with its number. Answer the way a person in the room would: in the first person, as spoken words, 60 to 110 words. Answer what was asked. Use the one or two things from the record that fit it best and leave out the rest. Put things in your own words. Do not list what you know, and do not bring up gaps the question does not touch. The answers are heard separately, so do not refer from one to another. Never mention this record.`,
     input: `${fence('role', role)}\n\n${numbered(questions.map((q) => q.text))}`,
   };
 }

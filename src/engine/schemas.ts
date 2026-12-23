@@ -41,9 +41,14 @@ export const InventoryOut = z.object({
   items: z.array(InventoryItem).min(PLAN.itemsPerCompetency).max(PLAN.itemsPerCompetency),
 });
 
+/** Every question must be answered once. A partial set is a failed call, not a short answer sheet. */
 export const answersOut = (count: number) =>
   z.object({
-    answers: z.array(z.object({ question: z.number().int().min(1).max(count), answer: text })).min(1),
+    answers: z
+      .array(z.object({ question: z.number().int().min(1).max(count), answer: text }))
+      .min(count)
+      .max(count)
+      .refine((all) => new Set(all.map((a) => a.question)).size === count, 'each question must be answered once'),
   });
 
 export const GradesOut = z.object({

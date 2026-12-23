@@ -88,7 +88,8 @@ export function createGemini(options: GeminiOptions): Model {
       });
       body = await response.text();
     } catch (error) {
-      throw new ModelError(`${choice.id}: ${error instanceof Error ? error.name : 'network error'}`, true, n);
+      const cause = error instanceof Error ? ((error.cause as { code?: string } | undefined)?.code ?? error.name) : 'unknown';
+      throw new ModelError(`${choice.id}: no response (${cause})`, true, n);
     }
     if (!response.ok) {
       const retryable = response.status === 429 || response.status === 408 || response.status >= 500;

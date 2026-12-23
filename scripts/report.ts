@@ -2,18 +2,18 @@ import type { RunEvent } from '../src/engine/events';
 import type { RunState } from '../src/engine/reducer';
 import { mean, spearman } from '../src/engine/stats';
 
-const pct = (x: number) => (Number.isNaN(x) ? ' n/a' : x.toFixed(2));
+const pct = (x: number | null) => (x === null || Number.isNaN(x) ? ' n/a' : x.toFixed(2));
 
 export function report(state: RunState, events: RunEvent[]): string {
   const lines: string[] = [`\n${state.role}`, `models: ${Object.values(state.models ?? {}).map((m) => m.id).join(', ')}`, ''];
   const place = (id: string) => (state.droppedIn[id] ? `out r${state.droppedIn[id]}` : 'FINAL ');
   const rows = state.questions
     .map((q) => ({ q, r: state.results[q.id] }))
-    .sort((a, b) => (state.droppedIn[b.q.id] ?? 9) - (state.droppedIn[a.q.id] ?? 9) || (b.r?.separation ?? 0) - (a.r?.separation ?? 0));
+    .sort((a, b) => (state.droppedIn[b.q.id] ?? 9) - (state.droppedIn[a.q.id] ?? 9) || (b.r?.interval.low ?? 0) - (a.r?.interval.low ?? 0));
   for (const { q, r } of rows) {
     if (!r) continue;
     lines.push(
-      `${place(q.id)}  ${pct(r.separation)} [${pct(r.interval.low)}, ${pct(r.interval.high)}]  capable ${r.capableMean.toFixed(1)} bluffer ${r.blufferMean.toFixed(1)}  n=${String(r.graded).padStart(2)}  ${q.source.padEnd(9)}  ${q.text}`,
+      `${place(q.id)}  ${pct(r.separation)} [${pct(r.interval.low)}, ${pct(r.interval.high)}]  capable ${r.capableMean?.toFixed(1) ?? 'n/a'} bluffer ${r.blufferMean?.toFixed(1) ?? 'n/a'}  n=${String(r.graded).padStart(2)}  ${q.source.padEnd(9)}  ${q.text}`,
     );
   }
   const graded = Object.values(state.cells).filter((c) => c.grade);

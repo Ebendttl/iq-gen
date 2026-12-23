@@ -5,7 +5,8 @@ import type { RunEvent } from '../src/engine/events';
 import { memoryLog } from '../src/engine/log';
 import { quoteAppears } from '../src/engine/quote';
 import { initialState, reduce, replay } from '../src/engine/reducer';
-import { executeRun, RunRefused } from '../src/engine/run';
+import { byStrength, executeRun, RunRefused } from '../src/engine/run';
+import { answersOut } from '../src/engine/schemas';
 import { fakeModel } from './fake-model';
 
 const input = { role: 'Site Reliability Engineer', seed: 'test' };
@@ -91,6 +92,26 @@ describe('failure and resuming', () => {
     const { model, calls } = fakeModel();
     await executeRun(memoryLog(first.events), model, input);
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe('thin or partial evidence', () => {
+  it('treats an answer sheet with gaps or repeats as unusable', () => {
+    const sheet = (...questions: number[]) => ({ answers: questions.map((question) => ({ question, answer: 'x' })) });
+    expect(answersOut(3).safeParse(sheet(3, 1, 2)).success).toBe(true);
+    expect(answersOut(3).safeParse(sheet(1)).success).toBe(false);
+    expect(answersOut(3).safeParse(sheet(1, 1, 2)).success).toBe(false);
+  });
+  it('ranks strong evidence above a perfect score from two marks', () => {
+    const result = (questionId: string, separation: number, low: number) => ({
+      questionId, separation, interval: { low, high: 1 }, capableMean: 8, blufferMean: 3, graded: 0,
+    });
+    const order = [result('thin', 1, 0.34), result('solid', 0.96, 0.74)].sort(byStrength);
+    expect(order[0]!.questionId).toBe('solid');
+  });
+  it('writes a log that survives JSON unchanged even when nothing is graded', async () => {
+    const { events } = await complete({ misquote: true });
+    expect(JSON.parse(JSON.stringify(events))).toEqual(events);
   });
 });
 

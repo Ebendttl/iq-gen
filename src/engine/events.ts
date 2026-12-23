@@ -32,11 +32,11 @@ export interface Grade {
 
 export interface QuestionResult {
   questionId: string;
-  /** P(capable outscores bluffer) over every round so far. */
-  separation: number;
+  /** P(capable outscores bluffer) over every round so far. Null without marks on both sides. */
+  separation: number | null;
   interval: Interval;
-  capableMean: number;
-  blufferMean: number;
+  capableMean: number | null;
+  blufferMean: number | null;
   graded: number;
 }
 

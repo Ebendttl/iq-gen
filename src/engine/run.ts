@@ -164,10 +164,10 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
     const bluffer = scoresOf(all, 'bluffer');
     return {
       questionId,
-      separation: outscoreProbability(capable, bluffer),
+      separation: orNull(outscoreProbability(capable, bluffer)),
       interval: outscoreInterval(capable, bluffer, rngFor(seed, `interval/${questionId}/${round}`), PLAN.bootstrapSamples),
-      capableMean: mean(capable),
-      blufferMean: mean(bluffer),
+      capableMean: orNull(mean(capable)),
+      blufferMean: orNull(mean(bluffer)),
       graded: all.length,
     };
   }
@@ -254,11 +254,18 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
 
 const scoresOf = (all: Scored[], kind: Candidate['kind']) => all.filter((s) => s.candidate.kind === kind).map((s) => s.score);
 
-/** Strongest first. Small rounds tie often on separation, so the average gap in marks breaks ties. */
+// NaN does not survive JSON, and the log must read back exactly as written.
+const orNull = (x: number) => (Number.isNaN(x) ? null : x);
+
+/**
+ * Strongest first, by the low end of the interval: how good the question is at
+ * worst, given the evidence. Ranking on the estimate itself would let a perfect
+ * score from two marks beat a near-perfect one from twenty. Equal samples often
+ * tie, so the average gap in marks decides those.
+ */
 export function byStrength(a: QuestionResult, b: QuestionResult): number {
-  const value = (r: QuestionResult) => (Number.isNaN(r.separation) ? -1 : r.separation);
-  const gap = (r: QuestionResult) => (Number.isNaN(r.separation) ? -99 : r.capableMean - r.blufferMean);
-  return value(b) - value(a) || gap(b) - gap(a) || a.questionId.localeCompare(b.questionId);
+  const gap = (r: QuestionResult) => (r.capableMean === null || r.blufferMean === null ? -99 : r.capableMean - r.blufferMean);
+  return b.interval.low - a.interval.low || gap(b) - gap(a) || a.questionId.localeCompare(b.questionId);
 }
 
 /** The best capable answer beside the best a bluffer managed: the fairest contrast. */
