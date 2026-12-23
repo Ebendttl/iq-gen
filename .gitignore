@@ -32,3 +32,10 @@ yarn-error.log*
 .env*
 !.env.example
 /runs/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/test-results/
+/playwright-report/
+/shots/
