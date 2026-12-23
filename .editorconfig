@@ -11,6 +11,6 @@ charset = utf-8
 trim_trailing_whitespace = true
 
 # 2 space indentation for web files
-[*.{js,html,css,json,yml,md}]
+[*.{js,ts,tsx,mts,css,json,yml,toml,md,sh}]
 indent_style = space
 indent_size = 2

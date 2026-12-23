@@ -3,6 +3,8 @@
   "version": "2.0.0",
   "private": true,
   "description": "Generates interview questions, then tests which ones separate people who can do the job from people who only sound like they can.",
+  "license": "MIT",
+  "author": "Ebenezer Akinseinde",
   "type": "module",
   "engines": {
     "node": ">=22"
