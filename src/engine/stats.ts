@@ -127,3 +127,19 @@ export function spearman(xs: readonly number[], ys: readonly number[]): number {
   }
   return da === 0 || db === 0 ? NaN : num / Math.sqrt(da * db);
 }
+
+/**
+ * Smoothed average of marks across ability (a Gaussian kernel). It assumes no
+ * shape, so a question that does nothing draws a flat line and one that favours
+ * bluffers draws a falling one. Null where no candidate is near enough to say.
+ */
+export function smoothMarks(points: readonly { ability: number; score: number }[], at: number, bandwidth = 0.18): number | null {
+  let weight = 0;
+  let total = 0;
+  for (const p of points) {
+    const w = Math.exp(-0.5 * ((p.ability - at) / bandwidth) ** 2);
+    weight += w;
+    total += w * p.score;
+  }
+  return weight < 1e-3 ? null : total / weight;
+}
