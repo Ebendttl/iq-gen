@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/film-fetch.mjs && next build",
     "start": "next start",
     "engine": "tsx --env-file-if-exists=.env scripts/engine.ts",
     "test": "vitest run",

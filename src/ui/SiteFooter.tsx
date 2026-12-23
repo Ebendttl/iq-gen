@@ -67,6 +67,9 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
             <li>
               <Link href="/demo">Video</Link>
             </li>
+            <li>
+              <Link href="/guide">Test guide</Link>
+            </li>
           </ul>
         </nav>
         <nav className={styles.list} aria-label="Parts of the story">
@@ -80,7 +83,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
         <div className={styles.small}>
           <h2>Small print</h2>
           <p>The candidates are simulated. This is not validated hiring science, and IQ Gen never scores real applicants.</p>
-          <p>No cookies and no tracking. Your ink colour and place in the tour are kept on this device.</p>
+          <p>No cookies and no tracking. Your ink colour, tour and test guide answers are kept on this device.</p>
         </div>
       </div>
       <Wordmark lines={['IQ GEN']} className={styles.wide} />

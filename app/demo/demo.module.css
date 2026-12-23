@@ -20,18 +20,19 @@
 }
 .play {
   position: absolute;
-  left: 50%;
+  /* On the still's bubble grid, clear of its headline: the one big bubble, filled in. */
+  left: 78.5%;
   top: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  width: 148px;
+  width: min(148px, 40%);
   height: 88px;
   border: 0;
   border-radius: 50%;
-  background: #fff;
-  color: #131422;
+  background: #131422;
+  color: #fff;
   font: 800 22px/1 var(--font-form), Arial, sans-serif;
   cursor: pointer;
   transform: translate(-50%, -50%);

@@ -42,3 +42,4 @@ next-env.d.ts
 
 # The film is rendered, not stored
 /film/
+/public/demo/*.mp4
