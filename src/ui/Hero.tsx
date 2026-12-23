@@ -61,7 +61,7 @@ export function Hero({ role }: { role: string }) {
   }, []);
 
   return (
-    <section className="hero" ref={hero} aria-labelledby="title">
+    <section className="hero" id="top" ref={hero} aria-labelledby="title">
       <div className="hero__pin" ref={pin} data-scan="before">
         <div className="hero__words">
           <header className="top">
@@ -71,6 +71,9 @@ export function Hero({ role }: { role: string }) {
             <Controls />
             <nav aria-label="Site">
               <TourButton />
+              <Link className="top__wide" href="/method">
+                Method
+              </Link>
               <Link href="/demo">Video</Link>
             </nav>
           </header>

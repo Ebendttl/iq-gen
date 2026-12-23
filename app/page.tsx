@@ -1,13 +1,16 @@
-import Link from 'next/link';
 import { replay } from '../src/engine/reducer';
 import { recordings } from '../src/recordings';
 import { wallsOf } from '../src/replay/walls';
+import { filmNote } from '../src/film/ready';
 import { longDate, modelsOf } from '../src/ui/facts';
 import { Hero } from '../src/ui/Hero';
+import { Next } from '../src/ui/Next';
 import { Outcome } from '../src/ui/Outcome';
 import { Replay } from '../src/ui/Replay';
+import { SiteFooter } from '../src/ui/SiteFooter';
 import { Tour } from '../src/ui/Tour';
 import { Walls } from '../src/ui/Walls';
+import { Wayfinding } from '../src/ui/Wayfinding';
 
 export default function Home() {
   const run = recordings()[0]!;
@@ -24,15 +27,11 @@ export default function Home() {
         <Hero role={final.role} />
         <Replay events={run.events} notice={sample ? `A development run from ${recorded}` : `Recorded on ${recorded}`} sample={sample} />
         <Walls walls={wallsOf(run.events)} sample={sample} />
-        <Outcome final={final} sample={sample} more={`/runs/${run.slug}`} />
+        <Outcome final={final} sample={sample} />
+        <Next run={`/runs/${run.slug}`} answers={final.totals.graded} film={filmNote()} />
       </main>
-      <footer className="foot">
-        <p>The candidates are simulated. This is not validated hiring science, and IQ Gen never scores real applicants.</p>
-        <nav aria-label="More">
-          <Link href="/demo">Watch the video</Link>
-          <Link href="/method">Method and results: pending</Link>
-        </nav>
-      </footer>
+      <SiteFooter home />
+      <Wayfinding />
       <Tour />
     </>
   );

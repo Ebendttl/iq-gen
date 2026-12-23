@@ -102,10 +102,10 @@ export function Walls({ walls, sample }: { walls: Wall[]; sample: boolean }) {
   };
 
   return (
-    <section className="walls" ref={section} aria-labelledby="walls">
+    <section className="walls" id="walls" ref={section} aria-labelledby="walls-title">
       <div className="walls__pin">
         <div className="walls__words">
-          <h2 id="walls">A good question is a cliff</h2>
+          <h2 id="walls-title">A good question is a cliff</h2>
           <p>Each wall is one question in round 1. If it climbs from the bluffers to the people who did the work, the question told them apart.</p>
           <div className="walls__pick" role="group" aria-label="Pick a question">
             {inOrder.map((w) => (

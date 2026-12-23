@@ -1,10 +1,9 @@
-import Link from 'next/link';
 import type { RunState } from '../engine/reducer';
 
 const count = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 /** What the run left standing, with every reason not to trust it beside it. */
-export function Outcome({ final, sample, more }: { final: RunState; sample: boolean; more?: string }) {
+export function Outcome({ final, sample }: { final: RunState; sample: boolean }) {
   const outcome = final.outcome;
   if (!outcome) return null;
   const tied = outcome.comparisons.length > 0 && outcome.comparisons.every((c) => !c.separable);
@@ -13,9 +12,9 @@ export function Outcome({ final, sample, more }: { final: RunState; sample: bool
     outcome.doubts?.includes('answers-lost') ? `${outcome.lost} of ${outcome.planned} answers were lost` : '',
   ].filter(Boolean);
   return (
-    <section className="left" aria-labelledby="left">
+    <section className="left" id="left" aria-labelledby="left-title">
       <header>
-        <h2 id="left">{count(outcome.winners.length, 'question')} left standing</h2>
+        <h2 id="left-title">{count(outcome.winners.length, 'question')} left standing</h2>
         <div className="left__doubts">
           {sample && <p className="tag">Sample data, not a result</p>}
           {doubts.length > 0 && <p>This run is marked unreliable: {doubts.join(', and ')}.</p>}
@@ -35,11 +34,6 @@ export function Outcome({ final, sample, more }: { final: RunState; sample: bool
           </li>
         ))}
       </ol>
-      {more && (
-        <Link className="button left__more" href={more}>
-          Read every answer
-        </Link>
-      )}
     </section>
   );
 }
