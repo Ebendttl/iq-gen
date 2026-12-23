@@ -1,213 +1,91 @@
-# IQ Gen — AI Interview Question Generator
+# IQ Gen
 
-AI-powered interview question generator that creates thoughtful, role-specific questions for any job title. Built with vanilla HTML, CSS, and JavaScript — no frameworks, no build tools, instant deploy. 
+**Interview questions, marked like an exam.**
 
----
+IQ Gen writes interview questions for a job, then tests them. Simulated candidates answer each one. Some have done the work and some only sound like it. A question that can't tell them apart gets struck out.
 
-## 🏗️ System Architecture & Workflow
+![The IQ Gen title card beside an exam answer sheet](docs/images/title.jpg)
 
-IQ Gen is designed with a **highly secure, serverless proxy architecture** that separates client presentation from the AI ingestion backend. This ensures the application is both responsive and completely secure against credential theft.
+> **Results: pending.** The method has not passed its own test yet. Early runs failed and it was changed. Everything on the site is labelled sample data, and results will be published here and on `/method`, including poor ones.
 
-### 1. Request Routing & Fallback System (Flowchart)
+The version at [the-iq-gen.netlify.app](https://the-iq-gen.netlify.app/) is version 1, a simple question generator, kept online as it was. This repository now holds version 2, a rebuild, which has no public address yet.
 
-This flowchart illustrates how client requests are routed depending on the presence of a custom key, and how the **dynamic fallback system** recovers from transient API errors.
+## The idea
 
-```mermaid
-flowchart TD
-    %% Class Definitions for Premium Theme (Mocha / Material Dark)
-    classDef startEnd fill:#1e1e2e,stroke:#cba6f7,stroke-width:2px,color:#cdd6f4,font-weight:bold
-    classDef ui fill:#181825,stroke:#89b4fa,stroke-width:2px,color:#cdd6f4
-    classDef decision fill:#313244,stroke:#f9e2af,stroke-width:2px,color:#cdd6f4,font-weight:bold
-    classDef secure fill:#112a21,stroke:#a6e3a1,stroke-width:2px,color:#a6e3a1
-    classDef bypass fill:#2c1921,stroke:#f38ba8,stroke-width:2px,color:#f38ba8
-    classDef model fill:#1e1e2e,stroke:#cba6f7,stroke-width:2px,color:#cdd6f4
-    classDef output fill:#181825,stroke:#89dceb,stroke-width:2px,color:#89dceb,font-weight:bold
+Most question generators stop at writing questions. That leaves out the hard part: does the question work? "What are your greatest strengths?" sounds reasonable, but someone who has never done the job can answer it well.
 
-    User([Recruiter User]) -->|Input job title| Frontend[Vanilla HTML/JS/CSS App]
-    Frontend --> KeyDecision{Custom API Key?}
-    
-    %% Proxy Route
-    KeyDecision -->|No - Default Proxy| ProxyRoute["POST /.netlify/functions/generate"]
-    ProxyRoute --> ServerlessFn["Netlify Serverless Function"]
-    ServerlessFn -->|Injects secret API key| EnvVars[(Netlify Environment Variables)]
-    EnvVars --> PrimaryModel["Primary: gemini-2.5-flash"]
-    
-    %% Direct Route
-    KeyDecision -->|Yes - Reviewer Bypass| DirectRoute["Direct Client-Side Fetch"]
-    DirectRoute --> DirectPrimary["Primary: gemini-2.5-flash"]
-    
-    %% Fallbacks
-    PrimaryModel -->|503 or 429 Error| Fallback1["Fallback A: gemini-3.1-flash-lite"]
-    DirectPrimary -->|503 or 429 Error| DirectFallback["Fallback A: gemini-3.1-flash-lite"]
-    
-    Fallback1 -->|503 or 429 Error| Fallback2["Fallback B: gemini-2.5-flash-lite"]
-    
-    %% Success Outputs
-    PrimaryModel -->|200 OK| Output["Render & Display Animated Cards"]
-    DirectPrimary --> Output
-    Fallback1 --> Output
-    DirectFallback --> Output
-    Fallback2 --> Output
+So each run is a small experiment:
 
-    %% Assign Styles
-    class User startEnd
-    class Frontend ui
-    class KeyDecision decision
-    class ProxyRoute,ServerlessFn,EnvVars secure
-    class DirectRoute bypass
-    class PrimaryModel,DirectPrimary,Fallback1,DirectFallback,Fallback2 model
-    class Output output
-```
+1. **Eight questions.** Six are written for the job. Two are planted: questions anyone could answer without having done it.
+2. **Simulated candidates.** Each gets a record of which of the job's tasks they have done. Bluffers have heard of nearly all of them and done none.
+3. **Blind marking.** The marker sees answers in shuffled order. It isn't told who has done the work, or that planted questions exist.
+4. **A quote for every mark.** Code checks that the quoted words are really in the answer.
+5. **Three rounds.** The questions that separate people least are dropped, and the rest meet new candidates. A run asks for 130 answers.
 
----
+Each question's score is the chance that someone who has done the work outscores a bluffer: 0.50 is a coin toss and 1.00 is perfect. It always comes with a range.
 
-### 2. Detailed Lifecycle & Data Flow (Sequence Diagram)
+![Eight questions plotted from bluffers to people who did it all, labelled as sample data](docs/images/plot.jpg)
 
-This sequence diagram details the timelines and lifecycles of both request models. By separating the workflows, legibility is dramatically enhanced.
+*Sample data, not a result. Each line is one question. Useful ones climb from left to right.*
+
+**The planted questions are the check on the method itself.** If one reaches the final round, the run is marked unreliable. So is a run that loses more than 5% of its answers. The rule was written down before the runs it applies to: see [docs/method-log.md](docs/method-log.md).
+
+## How it's built
 
 ```mermaid
-sequenceDiagram
-    autonumber
-    actor User as "Recruiter"
-    participant FE as "Frontend (app.js)"
-    participant Proxy as "Serverless Proxy"
-    participant Gemini as "Gemini API"
-
-    Note over User,Gemini: Default Secure Flow (Zero-Friction)
-    User->>FE: Click "Generate Questions"
-    FE->>Proxy: POST /generate { jobTitle }
-    Note over Proxy: Server injects hidden GEMINI_API_KEY
-    Proxy->>Gemini: POST gemini-2.5-flash
-    alt Success (200 OK)
-        Gemini-->>Proxy: JSON Questions
-    else 503 / 429 Triggered
-        Note over Proxy: Dynamic Fallback
-        Proxy->>Gemini: POST gemini-3.1-flash-lite
-        Gemini-->>Proxy: JSON Questions
-    end
-    Proxy-->>FE: JSON Array Response
-    FE->>User: Render Question Cards
-
-    Note over User,Gemini: Optional Reviewer Flow (Custom API Key)
-    User->>FE: Click "Generate Questions"
-    FE->>Gemini: POST gemini-2.5-flash (Direct with Key)
-    alt Success (200 OK)
-        Gemini-->>FE: JSON Questions
-    else 503 / 429 Triggered
-        Note over FE: Dynamic Fallback
-        FE->>Gemini: POST gemini-3.1-flash-lite
-        Gemini-->>FE: JSON Questions
-    end
-    FE->>User: Render Question Cards
+flowchart LR
+  engine[Engine] -->|appends| log[(Event log)]
+  engine <-->|schema-checked calls| gemini[Gemini]
+  log --> reducer[One pure reducer]
+  reducer --> replay[Replay]
+  reducer --> page[Run page]
+  reducer --> stats[Report]
 ```
 
----
+- **An append-only event log and one reducer.** The replay, the run pages and the command-line report all rebuild their state from the same events, so they can't disagree.
+- **Runs resume without paying twice.** Each model call has a key. A finished call is read from the log and never made again, and running out of quota pauses a run.
+- **The statistics are plain, tested TypeScript**: outscore probability, bootstrap ranges and comparisons between questions. See [src/engine/stats.ts](src/engine/stats.ts).
+- **Model names live in one file**: [src/engine/config.ts](src/engine/config.ts).
+- **Sample data can't pass for a result.** It is labelled wherever it appears, and a public production build fails if no real run exists.
 
----
+The site is Next.js, React and strict TypeScript, with three.js loaded only when it's needed.
 
-## 🛠️ Tech Stack & Key Technologies
+| Folder | What's in it |
+|---|---|
+| `src/engine` | The experiment: prompts, schemas, event log, reducer, statistics |
+| `src/replay` | Turns a finished run into a timeline, a plot and a list of answers |
+| `src/ui`, `app` | The pages, laid out for phones first |
+| `src/film`, `scripts/film*.ts` | The demo film, drawn frame by frame from the app itself |
+| `src/server` | Rules for where live features may run |
+| `tests` | Unit tests. They use recorded or fake model responses and need no key |
 
-* **Frontend**: Pure HTML5, CSS3 (Vanilla design token system, responsive grids, glassmorphic UI), and ES Modules. No build tool, bundler, or heavy framework required.
-* **Serverless Backend**: Hosted on **Netlify Functions** (`netlify/functions/generate.js`) to completely hide the API key from the browser.
-* **LLM Engine**: **Google Gemini API** (`gemini-2.5-flash` with dynamic fallbacks to `gemini-3.1-flash-lite` and `gemini-2.5-flash-lite`).
-* **Persistence & State**: `sessionStorage` for temporary, tab-isolated key overrides, and `localStorage` for theme preference caching.
+## Run it
 
----
+You need Node.js 22 or newer.
 
-## 🛡️ Enterprise-Grade Security & Resiliency
-
-### 1. Zero-Friction Credential Security
-* **Serverless Proxy**: By default, client-side requests are securely proxied through Netlify's CDN edge to a Serverless Function. The `GEMINI_API_KEY` is securely injected from Netlify's encrypted vault on the server side, meaning it **never traverses the network to the user's browser**.
-* **Protected Repositories**: The `.gitignore` file is strictly configured to ensure local `.env` configuration files and large packages (`node_modules/`) are never pushed or leaked to public version control repositories.
-
-### 2. Multi-Model Fallback Shield
-To guarantee high availability and eliminate **503 (Service Unavailable)** or **429 (Resource Exhausted)** errors during times of intense Google backend demand, the application implements an automatic model fallback chain:
-1. **`gemini-2.5-flash`** (Primary high-performance model)
-2. **`gemini-3.1-flash-lite`** (Ultra-fast, high-availability frontier fallback)
-3. **`gemini-2.5-flash-lite`** (Fast, highly stable backup fallback)
-
-If a model degrades or rate-limits, the request automatically slides to the next available model in the sequence inside the same network call.
-
-### 3. Fail-Fast Model Watchdog (AbortController)
-Serverless functions (like Netlify Functions) have strict execution limits (10 seconds on the free tier). Standard network retries with delays can easily trigger Netlify server termination, returning a hard `502 Bad Gateway` to users. To solve this, the serverless handler assigns a **6-second watchdog timeout** to each model request. If a model hangs or is congested, the request aborts instantly and switches to the next model in the fallback chain, ensuring successful responses well under the serverless execution limit.
-
-### 4. Structured Outputs (JSON Schema Forcing)
-To prevent LLM formatting anomalies (like conversational prefixes, unescaped markdown blocks, or corrupted arrays), the backend forces 100% deterministic outputs using Gemini's native **Structured Outputs** framework:
-```javascript
-responseMimeType: "application/json",
-responseSchema: {
-  type: "ARRAY",
-  items: { type: "STRING" }
-}
+```bash
+npm ci
+npm run dev        # http://localhost:3000, no key needed
+npm test
+npm run typecheck
 ```
-This forces the model to strictly return a valid JSON array of strings, reducing token overhead, increasing generation speed, and eliminating parsing failures.
 
-### 5. Resilient Offline-First Caching Engine
-* **Local Storage Caching**: Every successful generation is cached in `localStorage` under `iq-gen-questions-cache` indexed by job title.
-* **Instant loads (<10ms)**: Searching for a previously generated role bypasses the network entirely, loading the questions in under 10ms with a custom caching badge and a "Force Refresh" action button.
-* **Graceful Degradation**: If your connection degrades or goes completely offline, clicking regenerate will cleanly load the last successful cached version of the questions alongside a prominent status banner: *"Offline or poor network. Loaded last successful generation."*
-* **Connection Speed Awareness**: If the network request takes longer than **3.5 seconds**, a beautiful speed-alert banner automatically appears: *"Your connection seems a bit slow, but we are still trying to generate..."* so the user is kept informed throughout.
+To run the experiment, copy `.env.example` to `.env`, add a Gemini key, then:
 
----
+```bash
+npm run engine -- --role "Customer Success Manager"
+```
 
-## ✨ Premium Features
+Logs go to `runs/`, which Git ignores. Add `--resume runs/<file>.jsonl` to continue one. A full run makes about 48 model calls, so on the free tier it is slow and may stop at the daily limit.
 
-* **Deep-Linking**: Pass a job role via the URL parameters (e.g., `?role=Customer+Success+Manager`) to instantly trigger zero-click, beautifully animated question generations on load.
-* **One-Click Copy**: Custom cards equipped with visual haptic feedback (copy buttons dynamically morph to checkmarks upon successful Clipboard API interaction).
-* **Export to Plaintext**: Automatically packages the role, timestamp, and generated questions into a cleanly structured `.txt` file for download.
-* **Dynamic Theme Engine**: Seamless Light/Dark mode transitions respecting system preferences automatically, while keeping overrides saved locally.
-* **Strict Accessibility (a11y)**: Built with native semantic tags, custom focus outlines, keyboard navigational compliance, and dynamic `aria-live` regions to announce skeleton loads to screen readers.
+## Known limits
 
----
+- The candidates are simulated. Real people may answer differently.
+- The answers and marks come from language models, which may share the same blind spots.
+- This is not validated hiring science. IQ Gen never scores real job applicants.
+- The site can't start a live run yet. It replays a recorded one.
+- On Gemini's free tier, Google may use what is sent to improve its products. Don't put private information in a run.
 
-## 🚀 Getting Started (Local Development)
+## Licence
 
-### Prerequisites
-* **Node.js** (v18 or higher recommended)
-* **NPM** (packaged automatically with Node)
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/iq-gen.git
-   cd iq-gen
-   ```
-
-2. **Install local development dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Configure your API Key**
-   Create a file named `.env` in the root of the project:
-   ```env
-   GEMINI_API_KEY=YOUR_GEMINI_API_KEY
-   ```
-   *(Get your free key at [Google AI Studio](https://aistudio.google.com/)).*
-
-4. **Launch the local development environment**
-   ```bash
-   npm run dev
-   ```
-   This command starts the local **Netlify Dev** environment. It will read your local `.env` file, spin up your serverless function proxy, and serve the static files.
-   * 🖥️ Access the local application at: **[http://localhost:8888](http://localhost:8888)**
-
----
-
-## 📦 Netlify Deployment (Production)
-
-To securely host this app live in production:
-
-1. Create a free account on [Netlify](https://www.netlify.com/).
-2. Connect your GitHub repository to a new site.
-3. In your Netlify dashboard, navigate to **Site Settings ➔ Environment Variables** and add:
-   * **Key**: `GEMINI_API_KEY`
-   * **Value**: Your actual Gemini API key.
-4. Deploy the site! Netlify will automatically build the static assets and set up the edge routes to securely map your backend proxy.
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+[MIT](LICENSE)

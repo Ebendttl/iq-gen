@@ -1,0 +1,212 @@
+/* Phone first: the film edge to edge, then the chapters under the thumb. */
+.page {
+  min-height: calc(100svh - 56px);
+  padding: 0 0 40px;
+  background: var(--sheet);
+}
+.title {
+  padding: 14px var(--edge) 18px;
+  font-size: clamp(44px, 13vw, 60px);
+}
+.screen {
+  position: relative;
+  background: #131422;
+}
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #131422;
+}
+.play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 148px;
+  height: 88px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #131422;
+  font: 800 22px/1 var(--font-form), Arial, sans-serif;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 0.2s var(--ease);
+}
+.play svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.play:active {
+  transform: translate(-50%, -50%) scale(0.96);
+}
+@media (hover: hover) {
+  .play:hover {
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+}
+.failed {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px var(--edge);
+  background: #131422;
+  color: #f4f5ff;
+}
+.heading {
+  padding: 26px var(--edge) 8px;
+  font-size: 30px;
+}
+.chapters {
+  margin: 0;
+  padding: 0;
+}
+.chapter {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px var(--edge);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.chapter:focus-visible {
+  outline-offset: -4px;
+}
+.chapter b {
+  display: block;
+  font-weight: 700;
+}
+.chapter small {
+  display: block;
+  font-size: 15px;
+}
+.time {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.chapter[aria-current] {
+  background: var(--navy);
+  color: var(--light);
+}
+:global([data-view='scanner']) .chapter[aria-current] {
+  background: var(--ink);
+  color: var(--navy);
+}
+@media (hover: hover) {
+  .chapter:not([aria-current]):hover b {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+}
+.quality {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 18px var(--edge) 0;
+  font-size: 15px;
+}
+.quality button {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid currentColor;
+  border-radius: 22px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.quality button[aria-pressed='true'] {
+  border-color: var(--button);
+  background: var(--button);
+  color: var(--on-button);
+}
+.note {
+  max-width: 68ch;
+  padding: 22px var(--edge) 0;
+  font-weight: 500;
+}
+
+/* A phone on its side: the film fills the screen. */
+@media (min-aspect-ratio: 3/2) and (max-height: 479px) {
+  .title {
+    display: none;
+  }
+  .screen {
+    display: grid;
+    place-items: center;
+  }
+  .video {
+    width: min(100%, calc((100svh - 44px) * 16 / 9));
+  }
+}
+
+/* Wide windows: film and chapters side by side, both inside the first screen. */
+@media (min-width: 861px) and (min-height: 480px) {
+  .title {
+    padding: 4px var(--edge) 16px;
+    font-size: clamp(44px, min(5vw, 9svh), 84px);
+  }
+  .player {
+    /* As wide as the window allows without pushing the film past its bottom edge. */
+    --gap: clamp(20px, 2.4vw, 44px);
+    --wide: min(66vw, 100vw - 2 * var(--edge) - var(--gap) - 320px, (100svh - 190px) * 16 / 9);
+    display: grid;
+    grid-template-columns: var(--wide) minmax(0, 520px);
+    gap: var(--gap);
+    align-items: start;
+    padding: 0 var(--edge);
+  }
+  .heading {
+    display: none;
+  }
+  .chapter {
+    min-height: 0;
+    padding: clamp(5px, 1svh, 12px) 14px;
+  }
+  .chapter small {
+    font-size: 14px;
+  }
+  .quality {
+    padding: 12px 14px 0;
+  }
+  .note {
+    padding-top: 20px;
+  }
+}
+/* A short window has no room for the descriptions of the chapters you aren't on. */
+@media (min-width: 861px) and (min-height: 480px) and (max-height: 700px) {
+  .chapter:not([aria-current]) small {
+    display: none;
+  }
+}
+
+/* Before the film is ready */
+.soon {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding: 0 var(--edge);
+}
+.soon img {
+  width: min(100%, calc((100svh - 300px) * 16 / 9));
+  min-width: min(100%, 420px);
+  height: auto;
+}
+.soon p {
+  max-width: 44ch;
+  font-size: 19px;
+  font-weight: 500;
+}

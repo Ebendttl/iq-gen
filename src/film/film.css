@@ -1,0 +1,245 @@
+/* The film is laid out at 1920 x 1080 and photographed at twice that. */
+.film {
+  --hole: #ffffff;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #131422;
+  color: #f4f5ff;
+}
+.film .shot {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.film .shot[data-on] {
+  visibility: visible;
+}
+.film .fill {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+}
+.film canvas.fill {
+  inset: 0;
+}
+.film canvas.sheet {
+  inset: -28px;
+  width: 1976px;
+  height: 1136px;
+}
+.film .type {
+  position: absolute;
+  font-size: 190px;
+  font-weight: 800;
+  font-stretch: 74%;
+  line-height: 0.9;
+  letter-spacing: -0.018em;
+  white-space: pre-wrap;
+}
+.film .word {
+  display: inline-block;
+  overflow: hidden;
+  margin: -0.12em 0.2em -0.12em -0.04em;
+  padding: 0.12em 0 0.12em 0.04em;
+  vertical-align: top;
+}
+.film .word > span {
+  display: inline-block;
+  transform-origin: 0 100%;
+}
+.film .note {
+  position: absolute;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #a9adca;
+}
+.film .navy {
+  color: #131422;
+}
+.film .boxes {
+  position: absolute;
+  display: flex;
+  height: 92px;
+}
+.film .boxes span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin-right: 3px;
+  background: #fff;
+  color: #131422;
+  font: 700 46px var(--font-boxes), monospace;
+}
+.film .plate {
+  display: block;
+  border: 0;
+  background: #131422;
+}
+.film .space {
+  position: absolute;
+  inset: 0;
+  perspective: 2200px;
+  transform-style: preserve-3d;
+}
+.film .browser,
+.film .phone {
+  position: absolute;
+  overflow: hidden;
+  background: #0b0c16;
+  will-change: transform;
+}
+.film .browser {
+  width: 1440px;
+  height: 850px;
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 2px #34375a,
+    0 80px 160px rgb(0 0 0 / 0.55);
+}
+.film .browser__bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  background: #23253f;
+}
+.film .browser__bar i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #4a4e78;
+}
+.film .phone {
+  width: 414px;
+  height: 868px;
+  padding: 12px;
+  border-radius: 62px;
+  background: #06070e;
+  box-shadow:
+    0 0 0 2px #3a3d5c,
+    0 50px 90px rgb(8 9 18 / 0.45);
+}
+.film .phone .plate {
+  border-radius: 50px;
+}
+.film .band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.film .sample {
+  position: absolute;
+  right: 60px;
+  bottom: 24px;
+  z-index: 40;
+  padding: 7px 16px;
+  background: #f4f5ff;
+  color: #131422;
+  font-size: 24px;
+  font-weight: 700;
+}
+.film .asked {
+  position: absolute;
+  left: 110px;
+  display: flex;
+  gap: 34px;
+  width: 1700px;
+  font-size: 34px;
+  font-weight: 650;
+  font-stretch: 86%;
+  line-height: 1.14;
+}
+.film .asked b {
+  width: 46px;
+  color: #a9adca;
+  font-weight: 800;
+}
+.film .asked p {
+  flex: 1;
+}
+.film .asked em {
+  align-self: center;
+  margin-top: -14px;
+  padding: 5px 16px 7px;
+  border: 3px solid #ff8142;
+  border-radius: 40px;
+  color: #ff8142;
+  font-size: 28px;
+  font-style: normal;
+}
+.film .light {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 330px;
+  margin-top: -330px;
+  border-bottom: 5px solid #fff;
+  background: linear-gradient(to top, rgb(255 255 255 / 0.9), rgb(255 226 205 / 0.35) 32%, transparent);
+}
+.film .light::after {
+  content: '';
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  right: 0;
+  height: 170px;
+  background: linear-gradient(to bottom, rgb(255 205 172 / 0.6), rgb(255 190 150 / 0.16) 35%, transparent);
+}
+.film .labels {
+  position: absolute;
+  inset: 0;
+}
+.film .labels > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font-size: 30px;
+  font-weight: 600;
+}
+.film .labels b {
+  font-size: 44px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+.film .labels b[data-out] {
+  color: #a9adca;
+  text-decoration: line-through 5px #ff3b4e;
+}
+.film .logo {
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  position: absolute;
+  font-size: 210px;
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1;
+}
+.film .logo i {
+  width: 0.62em;
+  height: 0.62em;
+  margin-top: 0.14em;
+  border-radius: 50%;
+  background: #fff;
+}
+nextjs-portal {
+  display: none;
+}
+
+.film .corner {
+  background: radial-gradient(62% 48% at 14% 104%, #131422 55%, rgb(19 20 34 / 0) 100%);
+}
+
+.film .sample[data-dark] {
+  background: #131422;
+  color: #f4f5ff;
+}

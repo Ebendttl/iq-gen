@@ -27,3 +27,18 @@ yarn-error.log*
 
 # Local Netlify folder
 .netlify/
+
+# Env files and local engine output
+.env*
+!.env.example
+/runs/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+/test-results/
+/playwright-report/
+/shots/
+
+# The film is rendered, not stored
+/film/

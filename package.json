@@ -1,12 +1,37 @@
 {
   "name": "iq-gen",
-  "version": "1.0.0",
-  "description": "AI-powered interview question generator",
-  "main": "app.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Generates interview questions, then tests which ones separate people who can do the job from people who only sound like they can.",
+  "license": "MIT",
+  "author": "Ebenezer Akinseinde",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "netlify dev"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "engine": "tsx --env-file-if-exists=.env scripts/engine.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "netlify-cli": "^26.0.2"
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
