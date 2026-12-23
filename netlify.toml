@@ -1,8 +1,5 @@
-# the-iq-gen.netlify.app is on CVs already sent out, so it stays live and is built
-# from the same branch as Vercel. Both addresses always show the same site.
+# the-iq-gen.netlify.app is on CVs already sent out. Each production deploy there costs
+# credits, so Netlify skips every build. One last deploy will forward the address to
+# Vercel, and this rule goes back on after it.
 [build]
-  command = "npm run build"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "22"
+  ignore = "exit 0"
