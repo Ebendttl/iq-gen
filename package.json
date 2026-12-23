@@ -1,12 +1,24 @@
 {
   "name": "iq-gen",
-  "version": "1.0.0",
-  "description": "AI-powered interview question generator",
-  "main": "app.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Generates interview questions, then tests which ones separate people who can do the job from people who only sound like they can.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "dev": "netlify dev"
+    "engine": "tsx scripts/engine.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "netlify-cli": "^26.0.2"
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
