@@ -1,0 +1,4 @@
+# the-iq-gen.netlify.app stays on version 1 for people who already have that link.
+# An "ignore" command that succeeds tells Netlify to skip the build, so no push replaces it.
+[build]
+  ignore = "exit 0"
