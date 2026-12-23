@@ -1,6 +1,9 @@
 # The site lives at iq-gen.vercel.app. This address is on CVs already sent, so
 # it forwards every path there and keeps what follows the question mark.
+# Every production deploy costs credits, so with the forwarding live, Netlify skips all
+# builds. Only remove the ignore line to change where the address points.
 [build]
+  ignore = "exit 0"
   command = "echo Nothing to build: this address only forwards."
   publish = "netlify-forward"
 

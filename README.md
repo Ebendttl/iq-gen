@@ -8,7 +8,7 @@ IQ Gen writes interview questions for a job, then tests them. Simulated candidat
 
 > **Results: pending.** The method has not passed its own test yet. Early runs failed and it was changed. Everything on the site is labelled sample data, and results will be published here and on `/method`, including poor ones.
 
-**See it live:** [the-iq-gen.netlify.app](https://the-iq-gen.netlify.app/)
+**See it live:** [iq-gen.vercel.app](https://iq-gen.vercel.app/)
 
 ## The idea
 
