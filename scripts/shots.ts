@@ -6,7 +6,7 @@ import { chromium, type Page } from '@playwright/test';
 const [base = 'http://localhost:3000', out = 'shots', only = ''] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 
-const SIZES = { desktop: { width: 1440, height: 900 }, laptop: { width: 1280, height: 720 }, phone: { width: 390, height: 844 } };
+const SIZES = { desktop: { width: 1440, height: 900 }, laptop: { width: 1280, height: 720 }, phone: { width: 390, height: 844 }, wide: { width: 1888, height: 812 } };
 
 async function scrub(page: Page, seconds: number) {
   await page.locator('input[type=range]').evaluate((el, t) => {
@@ -32,7 +32,18 @@ await Promise.all(
       if (`${name}-${label}`.includes(only)) await page.screenshot({ path: `${out}/${name}-${label}.png` });
     };
     await shot('1-hero');
-    await page.locator('.stage').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 12, behavior: 'instant' }));
+    const pin = await page.locator('.hero__pin').evaluate((el) => Math.max(0, (el as HTMLElement).offsetHeight - innerHeight));
+    for (const [label, screens] of [['1b-scan', 0.4], ['1c-scanned', 1]] as const) {
+      await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), pin + screens * viewport.height);
+      await page.waitForTimeout(250);
+      await shot(label);
+    }
+    for (const part of ['run__head', 'left']) {
+      await page.locator(`.${part}`).first().evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
+      await page.waitForTimeout(250);
+      await shot(part);
+    }
+    await page.locator('.stage').evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY, behavior: 'instant' }));
     const marks = (process.env.AT ?? '').split(',').filter(Boolean).map((s) => s.split('=') as [string, string]);
     for (const [label, t] of marks) {
       await scrub(page, Number(t));
