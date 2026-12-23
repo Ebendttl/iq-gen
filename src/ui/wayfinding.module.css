@@ -1,0 +1,123 @@
+.track {
+  display: none;
+}
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) var(--edge) 0;
+  background: var(--sheet);
+  color: var(--on-sheet);
+  visibility: hidden;
+  transform: translateY(-100%);
+  transition:
+    transform 0.24s var(--ease),
+    visibility 0s 0.24s;
+}
+.bar[data-on] {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.24s var(--ease);
+}
+.bar nav {
+  display: flex;
+  gap: 18px;
+}
+.bar nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+}
+/* The tour does its own scrolling and pointing. */
+:global([data-tour]) :is(.bar, .track) {
+  display: none;
+}
+
+@media (min-width: 861px) and (min-height: 480px) {
+  .bar {
+    display: none;
+  }
+  .track {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    z-index: 8;
+    display: block;
+    padding: 6px 0;
+    border-radius: 6px 0 0 6px;
+    --paper: var(--light);
+    --tick: var(--navy);
+    background: var(--paper);
+    color: var(--tick);
+    visibility: hidden;
+    transform: translate(100%, -50%);
+    transition:
+      transform 0.3s var(--ease),
+      visibility 0s 0.3s;
+  }
+  :global([data-view='scanner']) .track {
+    --paper: #2b2e4d;
+    --tick: var(--light);
+  }
+  .track[data-on] {
+    visibility: visible;
+    transform: translate(0, -50%);
+    transition: transform 0.3s var(--ease);
+  }
+  .track a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 26px;
+    height: 30px;
+  }
+  .track a::before {
+    content: '';
+    width: 10px;
+    height: 5px;
+    background: var(--tick);
+    opacity: 0.6;
+    transition:
+      width 0.2s var(--ease),
+      opacity 0.2s var(--ease);
+  }
+  .track a[aria-current]::before {
+    width: 20px;
+    opacity: 1;
+  }
+  .track span {
+    position: absolute;
+    right: 100%;
+    margin-right: 6px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: var(--paper);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(6px);
+    pointer-events: none;
+    transition:
+      opacity 0.15s var(--ease),
+      transform 0.15s var(--ease);
+  }
+  .track a:is(:hover, :focus-visible) span {
+    opacity: 1;
+    transform: none;
+  }
+  .track a:is(:hover, :focus-visible)::before {
+    width: 20px;
+    opacity: 1;
+  }
+  .track a:focus-visible {
+    outline-offset: -3px;
+  }
+}

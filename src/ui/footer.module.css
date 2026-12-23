@@ -1,0 +1,170 @@
+/* The foot of the sheet, on every page. Phone first. */
+.foot {
+  padding: clamp(48px, 9svh, 96px) var(--edge) 0;
+  background: var(--sheet);
+  color: var(--on-sheet);
+  font-size: clamp(16px, 0.95vw, 19px);
+  line-height: 1.45;
+}
+.words {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+.about,
+.small {
+  grid-column: 1 / -1;
+}
+.about {
+  max-width: 34ch;
+  font-size: 1.12em;
+  font-weight: 500;
+}
+.name {
+  padding-bottom: 8px;
+  font-size: 28px;
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1.1;
+}
+.foot h2 {
+  padding-bottom: 6px;
+  font-size: 1em;
+  font-weight: 800;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  line-height: 1.25;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.15s var(--ease);
+}
+.small {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  max-width: 46ch;
+}
+.small h2 {
+  padding-bottom: 0;
+}
+@media (hover: hover) {
+  .list a:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.mark {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: clamp(36px, 7svh, 72px);
+}
+.wide {
+  display: none;
+}
+.hole {
+  fill: #fff;
+}
+.print text {
+  fill: var(--ink-print);
+  font-size: 0.34px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.filled {
+  fill: var(--navy);
+}
+/* The scanner sees no print, only marks. */
+:global([data-view='scanner']) .print {
+  display: none;
+}
+:global([data-view='scanner']) .filled {
+  fill: var(--light);
+}
+/* Filled in from left to right as the sheet arrives. Browsers without this simply show it filled. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .filled {
+      animation: fill linear both;
+      animation-timeline: view();
+      animation-range: entry 30% entry 100%;
+    }
+  }
+}
+@keyframes fill {
+  from {
+    clip-path: inset(-1% 100% -1% -1%);
+  }
+  to {
+    clip-path: inset(-1% -1% -1% -1%);
+  }
+}
+
+.end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 20px;
+  padding: 10px 0 max(14px, env(safe-area-inset-bottom));
+  border-top: 2px solid var(--on-sheet);
+  font-weight: 600;
+}
+.end a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 700px) {
+  .wide {
+    display: block;
+  }
+  .tall {
+    display: none;
+  }
+}
+@media (min-width: 861px) {
+  .words {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 0.7fr) minmax(0, 1.6fr);
+    gap: 32px clamp(24px, 3vw, 56px);
+  }
+  .about,
+  .small {
+    grid-column: auto;
+  }
+  .list a {
+    min-height: 34px;
+  }
+}
+/* A short laptop window still ends on the whole foot of the sheet. */
+@media (min-width: 861px) and (max-height: 660px) {
+  .foot {
+    padding-top: 36px;
+    font-size: 15px;
+  }
+  .foot h2 {
+    font-size: 15px;
+  }
+  .list a {
+    min-height: 30px;
+  }
+  .mark {
+    margin-top: 26px;
+  }
+  .end {
+    margin-top: 14px;
+    padding-block: 4px;
+  }
+}

@@ -323,7 +323,7 @@ export function Replay({ events, notice, sample }: Props) {
                 <span className="row__number">{number(q.id)}</span>
                 <div className="row__text">
                   {/* Laid out from the start, so rows never change height under their bubbles. */}
-                  <p style={{ visibility: written ? undefined : 'hidden' }}>{q.text}</p>
+                  <p data-blank={!written || undefined}>{q.text}</p>
                   {struck && (
                     <svg className="row__strike" preserveAspectRatio="none" viewBox="0 0 400 40" aria-hidden="true">
                       <path d={pencilStroke(seedOf(q.text), 400, 20)} pathLength={1} />

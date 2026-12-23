@@ -10,7 +10,7 @@ const PLACES = [
 /** The bar on every page but the home page, which has its own. */
 export function SiteHeader({ here }: { here?: '/demo' | '/method' }) {
   return (
-    <header className={styles.bar}>
+    <header className={styles.bar} id="top">
       <Link className="top__name" href="/">
         IQ Gen
       </Link>

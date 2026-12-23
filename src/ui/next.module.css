@@ -1,0 +1,119 @@
+/* Question nine: the reader's own. Phone first. */
+.next {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 28px clamp(20px, 3vw, 56px);
+  align-items: start;
+  padding: 0 var(--edge) clamp(64px, 12svh, 140px);
+  background: var(--cool);
+  color: var(--on-cool);
+}
+.number {
+  color: var(--number);
+  padding-top: 0.05em;
+  font-size: clamp(72px, 9vw, 168px);
+  font-weight: 800;
+  font-stretch: 74%;
+  line-height: 0.76;
+}
+.next h2 {
+  max-width: 13ch;
+  font-size: clamp(38px, 6vw, 112px);
+}
+.choices {
+  grid-column: 1 / -1;
+  border-bottom: 2px solid var(--on-cool);
+}
+.choices li {
+  border-top: 2px solid var(--on-cool);
+}
+.choices :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 16px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.choices b {
+  display: block;
+  font-size: clamp(23px, 2.3vw, 38px);
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1.1;
+}
+.choices span span {
+  display: block;
+  padding-top: 3px;
+}
+
+.bubble {
+  flex: none;
+  width: 54px;
+  overflow: visible;
+}
+.bubble ellipse {
+  fill: #fff;
+  stroke: var(--ink-print);
+  stroke-width: 2;
+}
+.bubble text {
+  fill: var(--ink-print);
+  font-size: 19px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.bubble path {
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 7.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
+  transition: stroke-dashoffset 0.2s var(--ease);
+}
+:global([data-view='scanner']) .bubble ellipse {
+  fill: none;
+  stroke: var(--bluff);
+}
+:global([data-view='scanner']) .bubble text {
+  fill: var(--bluff);
+}
+:global([data-view='scanner']) .bubble path {
+  stroke: var(--light);
+}
+.choices :is(a, button):is(:focus-visible, :active) path {
+  stroke-dashoffset: 0;
+  transition-duration: 0.38s;
+}
+@media (hover: hover) {
+  .choices :is(a, button):hover path {
+    stroke-dashoffset: 0;
+    transition-duration: 0.38s;
+  }
+}
+
+@media (min-width: 861px) {
+  .next {
+    grid-template-columns: clamp(70px, 11vw, 200px) minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .choices {
+    grid-column: auto;
+  }
+  .next h2 {
+    font-size: clamp(38px, 4.9vw, 96px);
+  }
+}
+@media (min-width: 861px) and (max-height: 660px) {
+  .choices :is(a, button) {
+    padding: 12px 0;
+  }
+}

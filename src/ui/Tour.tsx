@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { cardSpot, greetingFor, readMemory, STOPS, TOUR_VERSION, type Greeting, type Memory, type Stop } from './tourStops';
 
 const KEY = 'iq-gen-tour';
@@ -59,10 +59,21 @@ function scrollFor(id: string, card: number): number {
   return Math.max(0, id === 'title' ? Math.min(sheet, under) : under);
 }
 
+const openTour = () => dispatchEvent(new Event(OPEN));
+
+/** Another way in, for elsewhere on the home page. */
+export function TourLink({ children }: { children: ReactNode }) {
+  return (
+    <button type="button" onClick={openTour}>
+      {children}
+    </button>
+  );
+}
+
 /** The header's way in, there for anyone who wants the tour again. */
 export function TourButton() {
   return (
-    <button type="button" className="top__tour" onClick={() => dispatchEvent(new Event(OPEN))}>
+    <button type="button" className="top__tour" onClick={openTour}>
       Tour
     </button>
   );
@@ -84,10 +95,19 @@ export function Tour() {
   useEffect(() => {
     // Lets the title finish writing itself before asking for attention.
     const wait = setTimeout(() => setGreeting(greetingFor(load())), 4200);
+    // Someone who has scrolled on has chosen their own way through. The invitation steps aside until the next visit.
+    const leave = () => {
+      if (scrollY < innerHeight * 0.6) return;
+      clearTimeout(wait);
+      setGreeting(null);
+      removeEventListener('scroll', leave);
+    };
+    addEventListener('scroll', leave, { passive: true });
     const open = () => start(STOPS, 0);
     addEventListener(OPEN, open);
     return () => {
       clearTimeout(wait);
+      removeEventListener('scroll', leave);
       removeEventListener(OPEN, open);
     };
   }, [start]);
