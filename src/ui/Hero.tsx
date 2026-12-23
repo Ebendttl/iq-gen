@@ -6,6 +6,7 @@ import { NONE_SCANNED } from './bubbles';
 import { Controls, InkName } from './Controls';
 import { NameGrid, type ScanLight } from './NameGrid';
 import { scannerHum } from './sound';
+import { TourButton } from './Tour';
 
 /** Screens of scrolling the light takes to cross the sheet. The rest of the pin is for reading. */
 const SWEEP = 0.8;
@@ -69,8 +70,8 @@ export function Hero({ role }: { role: string }) {
             </Link>
             <Controls />
             <nav aria-label="Site">
-              <Link href="/method">Method</Link>
-              <a href="https://github.com/Ebendttl/iq-gen">Code</a>
+              <TourButton />
+              <Link href="/demo">Video</Link>
             </nav>
           </header>
           <h1 id="title">Interview questions, marked like an exam</h1>
@@ -83,7 +84,9 @@ export function Hero({ role }: { role: string }) {
               <a className="button" href="#run">
                 Watch a sample run
               </a>
-              <p>Still being tested. No results are published yet, and you can’t start your own run yet.</p>
+              <p>
+                <Link href="/method">Still being tested.</Link> No results are published yet, and you can’t start your own run yet.
+              </p>
             </div>
           </div>
         </div>

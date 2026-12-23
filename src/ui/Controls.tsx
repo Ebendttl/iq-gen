@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type MouseEvent } from 'react';
 import { setSound } from './sound';
-import { currentTheme, INKS, setTheme, type Ink, type Theme } from './theme';
+import { currentTheme, INKS, setTheme, tintBrowser, type Ink, type Theme } from './theme';
 
 const middle = (e: MouseEvent<HTMLElement>) => {
   const r = e.currentTarget.getBoundingClientRect();
@@ -13,12 +13,23 @@ const middle = (e: MouseEvent<HTMLElement>) => {
 export function Controls() {
   const [theme, setShown] = useState<Theme>({ ink: 'orange', view: 'paper' });
   const [sound, setSounding] = useState(false);
-  useEffect(() => setShown(currentTheme()), []);
+  useEffect(() => {
+    setShown(currentTheme());
+    tintBrowser();
+  }, []);
 
   const change = (next: Theme, e: MouseEvent<HTMLElement>) => {
     setShown(next);
     setTheme(next, middle(e));
   };
+
+  /** A phone shows only the next ink, so the pressed dot goes away. Focus moves on to the one that replaces it. */
+  const keepFocus = (pressed: HTMLElement) =>
+    requestAnimationFrame(() => {
+      if (pressed.offsetParent) return;
+      const next = [...(pressed.parentElement?.children ?? [])].find((el) => el instanceof HTMLElement && el.offsetParent);
+      (next as HTMLElement | undefined)?.focus({ preventScroll: true });
+    });
 
   return (
     <div className="tools">
@@ -32,7 +43,10 @@ export function Controls() {
             aria-label={`${ink[0]!.toUpperCase()}${ink.slice(1)} ink`}
             title={`${ink[0]!.toUpperCase()}${ink.slice(1)} ink`}
             aria-pressed={theme.ink === ink}
-            onClick={(e) => change({ ...theme, ink }, e)}
+            onClick={(e) => {
+              change({ ...theme, ink }, e);
+              keepFocus(e.currentTarget);
+            }}
           />
         ))}
       </div>

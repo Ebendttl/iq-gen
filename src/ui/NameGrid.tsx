@@ -162,7 +162,7 @@ export function NameGrid({ initial, light, pencilCanvas }: { initial: string; li
       schedule();
     };
     // A pencil needs a pointer to follow and room to move, so phones and reduced motion go without.
-    const wanted = !still.current && matchMedia('(min-width: 861px) and (hover: hover) and (pointer: fine)').matches && !new URLSearchParams(window.location.search).has('nowebgl');
+    const wanted = !still.current && matchMedia('(min-width: 861px) and (min-height: 480px) and (hover: hover) and (pointer: fine)').matches && !new URLSearchParams(window.location.search).has('nowebgl');
     const wait = setTimeout(begin, wanted ? PENCIL_WAIT : 100);
     if (wanted) {
       void Promise.all([import('./pencil'), document.fonts.ready])

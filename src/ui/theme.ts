@@ -18,12 +18,19 @@ export function currentTheme(): Theme {
   return { ink: INKS.find((i) => i === ink) ?? 'orange', view: view === 'scanner' ? 'scanner' : 'paper' };
 }
 
+/** Phones tint the browser's own bar to match the sheet. */
+export function tintBrowser(): void {
+  const sheet = getComputedStyle(document.body).getPropertyValue('--sheet').trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', sheet);
+}
+
 /** Changes the page's colours, spreading out from where the visitor clicked. */
 export function setTheme(next: Theme, from: { x: number; y: number }): void {
   const root = document.documentElement;
   const apply = () => {
     root.dataset.ink = next.ink;
     root.dataset.view = next.view;
+    tintBrowser();
     // Canvases listen and repaint before the browser takes its picture of the new page.
     dispatchEvent(new Event(CHANGED));
   };

@@ -8,6 +8,7 @@ import { ALL_SCANNED, createPainter, paletteFrom, strength, type Bubble, type Bu
 import { InkName } from './Controls';
 import { scratch } from './sound';
 import { onTheme } from './theme';
+import { REPLAY_CUE, type ReplayCue } from './Tour';
 import { curves, plotFrame, plotX, plotY, settle, spread, type Curve, type PlotFrame, type Point } from './plot';
 
 interface Props {
@@ -274,6 +275,21 @@ export function Replay({ events, notice, sample }: Props) {
     if (!playing && clock.current >= timeline.duration) show(0);
     setPlaying(!playing);
   };
+
+  // The tour moves the story to the part it is talking about.
+  useEffect(() => {
+    const cue = (e: Event) => {
+      const part = (e as CustomEvent<ReplayCue>).detail;
+      const first = timeline.moments[0];
+      const start = timeline.rounds[0]?.start ?? 0;
+      touched.current = true;
+      const marking = Math.min(...[...timeline.cells.values()].map((c) => c.gradedAt ?? Infinity));
+      show(part === 'plot' && first ? first.struck : part === 'marking' && marking < Infinity ? marking : start);
+      setPlaying(part === 'marking' && !matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
+    addEventListener(REPLAY_CUE, cue);
+    return () => removeEventListener(REPLAY_CUE, cue);
+  }, [show, timeline]);
 
   const { state, moment, phase } = scene;
   const plotted = moment && layout ? layout.plots[moment.round] : undefined;

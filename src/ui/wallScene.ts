@@ -134,6 +134,8 @@ export function createWallScene(canvas: HTMLCanvasElement, walls: readonly Wall[
 
   let width = 1;
   let height = 1;
+  /** Phones: the lanes lean less and the block fills more of the width. */
+  let narrow = false;
   let progress = still ? 1 : 0;
   let chosen: string | null = null;
   const pull = { yaw: 0, tilt: 0 };
@@ -161,7 +163,7 @@ export function createWallScene(canvas: HTMLCanvasElement, walls: readonly Wall[
     // the lanes sideways keeps level lines level. Only the visitor's own drag turns it.
     const yaw = pull.yaw;
     const tilt = 0.02 + 0.46 * p + pull.tilt;
-    const slide = (camera.aspect < 1.1 ? -0.22 : -0.5) * p;
+    const slide = (narrow ? -0.22 : -0.5) * p;
     const k = still ? 1 : 1 - Math.exp(-dt * 9);
     now.yaw += (yaw - now.yaw) * k;
     now.tilt += (tilt - now.tilt) * k;
@@ -187,7 +189,8 @@ export function createWallScene(canvas: HTMLCanvasElement, walls: readonly Wall[
     renderer.render(scene, camera);
     for (const lane of lanes) label(lane.wall.id, lane.end.x + (lane.wall.out === null ? 0.45 : 1.05), lane.end.y * lane.group.scale.y, lane.group.position.z, true);
     label('bluffers', (LEFT + EDGE) / 2, 0, front + 0.35, true);
-    label('little', EDGE + 1.1, 0, front + 0.35, true);
+    // On a phone this name would run into the bluffers'.
+    label('little', EDGE + (width < 560 ? 1.9 : 1.1), 0, front + 0.35, true);
     label('all', RIGHT - 0.8, 0, front + 0.35, true);
     frame = moving ? requestAnimationFrame(draw) : 0;
   };
@@ -203,8 +206,9 @@ export function createWallScene(canvas: HTMLCanvasElement, walls: readonly Wall[
       height = h;
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
+      narrow = camera.aspect < 1.1 || w < 560;
       // Far enough back that the turned block fits whichever way the window is short.
-      const fit = Math.max(8.8 / 2, (camera.aspect < 1.1 ? 13.6 : 16.6) / 2 / camera.aspect);
+      const fit = Math.max(8.8 / 2, (narrow ? 13.6 : 16.6) / 2 / camera.aspect);
       camera.position.z = fit / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) + 4;
       camera.updateProjectionMatrix();
       wake();
