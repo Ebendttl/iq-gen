@@ -37,6 +37,8 @@ export class ModelError extends Error {
     /** Whether the same request might succeed later. */
     readonly retryable: boolean,
     readonly attempts: number,
+    /** How long the provider asked us to wait, if this was a rate limit. */
+    readonly rateLimitedMs: number | null = null,
   ) {
     super(message);
   }

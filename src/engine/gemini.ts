@@ -36,6 +36,18 @@ function gate(max: number) {
   };
 }
 
+/** Spaces requests to a model evenly, for keys with a low requests-per-minute limit. */
+function pacer(rpm: Record<string, number>) {
+  const nextSlot = new Map<string, number>();
+  return async (model: string): Promise<void> => {
+    const limit = rpm[model];
+    if (!limit) return;
+    const at = Math.max(Date.now(), nextSlot.get(model) ?? 0);
+    nextSlot.set(model, at + 60_000 / limit);
+    await sleep(at - Date.now());
+  };
+}
+
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export interface GeminiOptions {
@@ -43,6 +55,8 @@ export interface GeminiOptions {
   plan?: ModelPlan;
   maxAttempts?: number;
   concurrency?: number;
+  /** Requests per minute by model ID. Unlisted models are not paced. */
+  rpm?: Record<string, number>;
   onRetry?: (note: string) => void;
   fetch?: typeof fetch;
 }
@@ -50,6 +64,7 @@ export interface GeminiOptions {
 export function createGemini(options: GeminiOptions): Model {
   const { apiKey, plan = MODELS, maxAttempts = LIMITS.maxAttempts, onRetry } = options;
   const send = options.fetch ?? fetch;
+  const pace = pacer(options.rpm ?? {});
   const throttled = gate(options.concurrency ?? LIMITS.concurrency);
 
   async function attempt<T>(request: ModelRequest<T>, n: number): Promise<ModelReply<T>> {
@@ -78,10 +93,9 @@ export function createGemini(options: GeminiOptions): Model {
     if (!response.ok) {
       const retryable = response.status === 429 || response.status === 408 || response.status >= 500;
       const detail = /"message"\s*:\s*"([^"]{0,200})/.exec(body)?.[1] ?? '';
-      const error = new ModelError(`${choice.id}: HTTP ${response.status} ${detail}`, retryable, n);
-      const after = Number(response.headers.get('retry-after'));
-      if (after > 0) Object.assign(error, { retryAfterMs: after * 1000 });
-      throw error;
+      const after = Number(response.headers.get('retry-after')) || 5;
+      const rateLimitedMs = response.status === 429 ? after * 1000 : null;
+      throw new ModelError(`${choice.id}: HTTP ${response.status} ${detail}`, retryable, n, rateLimitedMs);
     }
     let value: T;
     let usage;
@@ -117,18 +131,28 @@ export function createGemini(options: GeminiOptions): Model {
   return {
     plan,
     async call(request) {
+      let failures = 0;
+      let queuedMs = 0;
       for (let n = 1; ; n++) {
         try {
+          await pace(plan[request.job].id);
           // The slot is released while backing off, so one busy model does not stall the rest.
           return await throttled(() => attempt(request, n));
         } catch (error) {
-          if (!(error instanceof ModelError) || !error.retryable || n >= maxAttempts) throw error;
-          const hinted = (error as { retryAfterMs?: number }).retryAfterMs ?? 0;
-          const backoff = Math.min(20_000, 800 * 2 ** (n - 1));
-          // 503s carry a flat 30s hint but usually clear sooner; obey it only for rate limits.
-          const wait = error.message.includes('HTTP 429') ? Math.max(hinted, backoff) : backoff;
+          if (!(error instanceof ModelError) || !error.retryable) throw error;
+          let wait: number;
+          if (error.rateLimitedMs !== null) {
+            // Our turn has not come yet. That says nothing about this request, so it
+            // costs waiting time, not an attempt. A long wait means a daily quota is gone.
+            wait = error.rateLimitedMs;
+            queuedMs += wait;
+            if (wait > LIMITS.maxSingleWaitMs || queuedMs > LIMITS.maxQueuedMs) throw error;
+          } else {
+            if (++failures >= maxAttempts) throw error;
+            wait = Math.min(20_000, 800 * 2 ** (failures - 1));
+          }
           onRetry?.(`${request.job} attempt ${n}: ${error.message}`);
-          await sleep(wait * (0.7 + Math.random() * 0.6));
+          await sleep(wait * (1 + Math.random() * 0.5));
         }
       }
     },

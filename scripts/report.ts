@@ -30,12 +30,28 @@ export function report(state: RunState, events: RunEvent[]): string {
   }
   const misquotes = events.flatMap((e) => (e.type === 'grades.ready' ? e.data.rejected : [])).length;
   const lost = Object.values(state.cells).filter((c) => c.state === 'lost').length;
+  const used = new Map<string, number>();
+  for (const e of events) if ('usage' in e.data) used.set(e.data.usage.model, (used.get(e.data.usage.model) ?? 0) + 1);
   const seconds = state.startedAt && state.finishedAt ? (Date.parse(state.finishedAt) - Date.parse(state.startedAt)) / 1000 : NaN;
   const { calls, attempts, graded: marks, costUsd, unpriced } = state.totals;
   lines.push(
     '',
     `reliable: ${state.outcome?.reliable}   calls ${calls} (${attempts} attempts)   marks ${marks}   lost ${lost}   rejected marks ${misquotes}`,
-    `cost $${costUsd.toFixed(3)}${unpriced ? ' plus unpriced models' : ''}   wall ${seconds.toFixed(0)}s`,
+    `cost $${costUsd.toFixed(3)}${unpriced ? ' plus unpriced models' : ''}   wall ${seconds.toFixed(0)}s   slowest path without queueing ${(criticalPathMs(events) / 1000).toFixed(0)}s`,
+    `calls by model: ${[...used].map(([m, n]) => `${m} ${n}`).join(', ')}`,
   );
   return lines.join('\n');
+}
+
+/** What the run would take if every call that can run in parallel did, using each
+ *  call's measured latency and ignoring retries and rate-limit queues. */
+export function criticalPathMs(events: RunEvent[]): number {
+  const ms = (pattern: RegExp) => events.filter((e) => pattern.test(e.key)).map((e) => ('usage' in e.data ? e.data.usage.latencyMs : 0));
+  const slowest = (pattern: RegExp) => Math.max(0, ...ms(pattern));
+  const rounds = [1, 2, 3].map((r) => {
+    const grading = events.filter((e) => e.type === 'grades.ready' && e.data.round === r).map((e) => /grade\/(\w+)\//.exec(e.key)![1]!);
+    const perQuestion = [...new Set(grading)].map((q) => ms(new RegExp(`^r${r}/grade/${q}/`)).reduce((a, b) => a + b, 0));
+    return slowest(new RegExp(`^r${r}/answer/`)) + Math.max(0, ...perQuestion);
+  });
+  return slowest(/^competencies$/) + Math.max(slowest(/^questions\/written$/), slowest(/^inventory\//)) + rounds.reduce((a, b) => a + b, 0) + slowest(/^guide$/);
 }

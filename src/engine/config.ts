@@ -1,7 +1,7 @@
 /** Every model ID, price and budget number lives here and nowhere else. */
 
 export type Thinking = 'minimal' | 'low' | 'medium' | 'high';
-export type Job = 'write' | 'answer' | 'grade';
+export type Job = 'write' | 'inventory' | 'answer' | 'grade';
 
 export interface ModelChoice {
   id: string;
@@ -16,6 +16,7 @@ export type ModelPlan = Record<Job, ModelChoice>;
 /** IDs checked against the Gemini models page on 2026-12-23. */
 export const MODELS: ModelPlan = {
   write: { id: 'gemini-4-hydrogen', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
+  inventory: { id: 'gemini-3.5-flash-lite', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
   answer: { id: 'gemini-3.5-flash-lite', thinking: 'minimal', timeoutMs: 30_000, maxOutputTokens: 6_000 },
   grade: { id: 'gemini-3.8-flash', thinking: 'low', timeoutMs: 45_000, maxOutputTokens: 8_000 },
 };
@@ -30,6 +31,7 @@ export interface Price {
 export function priceOf(model: string, at: Date): Price | null {
   switch (model) {
     case 'gemini-4-hydrogen':
+    case 'gemini-helium':
       return { input: 1.5, output: 7.5 };
     case 'gemini-3.8-flash':
       // Introductory price ends with 2026.
@@ -73,4 +75,6 @@ export const LIMITS = {
   questionChars: 400,
   concurrency: 12,
   maxAttempts: 6,
+  maxSingleWaitMs: 90_000,
+  maxQueuedMs: 240_000,
 } as const;

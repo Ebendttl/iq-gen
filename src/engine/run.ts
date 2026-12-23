@@ -222,7 +222,7 @@ export async function executeRun(log: EventLog, model: Model, input: RunInput): 
     const parts = await Promise.all(
       competencies.map((c, i) =>
         once(`inventory/${i}`, 'inventory.ready', async () => {
-          const { value, usage } = await ask('write', inventoryPrompt(role, c, PLAN.itemsPerCompetency), InventoryOut);
+          const { value, usage } = await ask('inventory', inventoryPrompt(role, c, PLAN.itemsPerCompetency), InventoryOut);
           return { competency: i, items: value.items, usage };
         }),
       ),
