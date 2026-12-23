@@ -297,13 +297,14 @@ export function Replay({ events, notice, sample }: Props) {
   const planned = Object.values(state.cells).filter((c) => c.round === state.round).length;
 
   return (
-    <section className="run" id="run" aria-labelledby={titleId}>
+    <section className="run" aria-labelledby={titleId}>
       <header className="run__head">
         <h2 id={titleId}>Eight questions for a {final.role}</h2>
         <p>{notice}</p>
       </header>
 
-      <div className="stage" ref={stage} data-phase={phase}>
+      {/* Links to the run land here, with the whole sheet in view, because it only plays when it can be seen. */}
+      <div className="stage" id="run" ref={stage} data-phase={phase}>
         <div className="stage__top">
           <p className="stage__status" role="status">
             {statusLine(state, moment, phase, marked, planned)}
