@@ -60,3 +60,40 @@ The method moves to confirmation if, in all three development roles, no control
 reaches the final and under 5% of answers are lost. Confirmation is run once and
 reported whatever it shows. If it fails and the method changes, those roles and
 controls count as development from then on, and new ones are needed.
+
+## 2026-12-23, entry 3: second development run, incomplete
+
+The key reached its daily limit (500 requests to gemini-3.5-flash-lite) partway
+through. The engine recorded the missing answers as lost instead of pausing, so
+no run met the pass rule: 14%, 21% and 100% of answers were lost.
+
+Round 1 was complete for two roles, with 10 marks a question:
+
+| Role | "Greatest strengths" | "Why do you want to work here?" |
+|---|---|---|
+| Customer Success Manager | 0.69 [0.25, 1.00], out in round 1 | 0.03 [0.00, 0.36], out in round 1 |
+| Paediatric Nurse | 0.59 [0.13, 1.00], out in round 1 | 0.00 [0.00, 0.32], out in round 1 |
+
+Two things count against the method as it stood:
+
+- Bluffers were not fluent. They averaged about 40 words against 56 to 73 for
+  capable candidates, and gave general advice when asked for a past event. That
+  makes every "tell me about a time" question look better than it is.
+- Marks tracked answer length in the nurse run (rank correlation 0.76).
+
+One generated question ranked bluffers above capable candidates (0.03): "What is
+the exact sequence of steps you take when a key user stops logging in...". It
+asks for a procedure, which is what a well-read outsider has. That is the kind of
+question the experiment exists to reject.
+
+## 2026-12-23, entry 4: fixed before the third development run
+
+- Every candidate, of every kind, is asked for 50 to 110 words.
+- A bluffer asked for an event makes one up, told as if it happened, using only
+  what they have heard. This should lower the scores of good questions.
+- Running out of quota pauses a run. It no longer counts as lost answers.
+- A run that loses more than 5% of its answers is marked unreliable, like one
+  where a control reaches the final.
+
+The control definition, the split between development and confirmation, and the
+pass rule are unchanged. All three development roles are run again from round 1.
