@@ -8,6 +8,13 @@
   # The repository holds a Next.js app, but Netlify is not the one building it.
   NETLIFY_NEXT_PLUGIN_SKIP = "true"
 
+# The old version's own file name.
+[[redirects]]
+  from = "/index.html"
+  to = "https://iq-gen.vercel.app/"
+  status = 302
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "https://iq-gen.vercel.app/:splat"
