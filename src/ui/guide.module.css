@@ -1,0 +1,219 @@
+/* The test guide. Phone first. */
+.guide {
+  background: var(--cool);
+  color: var(--on-cool);
+}
+.intro {
+  display: grid;
+  gap: 20px;
+  padding: 28px var(--edge) clamp(36px, 7svh, 72px);
+  background: var(--sheet);
+  color: var(--on-sheet);
+}
+.intro h1 {
+  max-width: 10ch;
+  font-size: clamp(56px, 11vw, 170px);
+}
+.intro p {
+  max-width: 56ch;
+  font-size: 19px;
+}
+.progress {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 12px var(--edge);
+  background: var(--navy);
+  color: var(--light);
+}
+.progress span {
+  display: flex;
+  gap: 5px;
+}
+.progress i {
+  width: 19px;
+  height: 13px;
+  border: 2px solid var(--mist);
+  border-radius: 50%;
+}
+.progress i[data-mark] {
+  border-color: var(--light);
+  background: var(--light);
+}
+.progress i[data-mark='no'] {
+  border-color: var(--red);
+  background: var(--red);
+}
+.part {
+  padding: clamp(48px, 9svh, 96px) var(--edge) 0;
+}
+.part header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 24px;
+  padding-bottom: 22px;
+}
+.part h2 {
+  font-size: clamp(40px, 5.4vw, 96px);
+}
+.part li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 16px 8px;
+  padding: 24px 0 26px;
+  border-top: 2px solid var(--on-cool);
+}
+.number {
+  color: var(--number);
+  font-size: 44px;
+  font-weight: 800;
+  font-stretch: 74%;
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.step h3 {
+  margin: 0;
+  font-size: clamp(24px, 2.3vw, 38px);
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 1.05;
+}
+.step dl {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+}
+.step dt {
+  font-weight: 800;
+}
+.step dd {
+  max-width: 56ch;
+}
+.go {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  padding: 8px 0;
+  font-weight: 700;
+}
+.part fieldset {
+  display: flex;
+  grid-column: 2;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.part label {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.part input {
+  flex: none;
+  width: 44px;
+  height: 28px;
+  margin: 0;
+  border: 2px solid var(--ink-print);
+  border-radius: 50%;
+  background: #fff;
+  appearance: none;
+  cursor: pointer;
+  transition: background 0.18s var(--ease);
+}
+.part input:checked {
+  border-color: var(--navy);
+  background: var(--navy);
+}
+.part input[value='no']:checked {
+  border-color: var(--red);
+  background: var(--red);
+}
+:global([data-view='scanner']) .part input {
+  border-color: var(--bluff);
+  background: none;
+}
+:global([data-view='scanner']) .part input:checked {
+  border-color: var(--light);
+  background: var(--light);
+}
+:global([data-view='scanner']) .part input[value='no']:checked {
+  border-color: var(--red);
+  background: var(--red);
+}
+@media (hover: hover) {
+  .part label:hover input:not(:checked) {
+    background: color-mix(in srgb, var(--on-cool) 22%, #fff);
+  }
+  :global([data-view='scanner']) .part label:hover input:not(:checked) {
+    background: var(--line);
+  }
+}
+.done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: clamp(32px, 6svh, 60px) var(--edge) clamp(64px, 12svh, 130px);
+}
+.done :global(.button) {
+  border-color: var(--on-cool);
+  background: var(--on-cool);
+  color: var(--cool);
+}
+.clear {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline 1px;
+  text-underline-offset: 0.22em;
+  cursor: pointer;
+}
+.clear:disabled {
+  visibility: hidden;
+}
+@media (hover: hover) {
+  .done :global(.button):hover {
+    background: transparent;
+    color: var(--on-cool);
+  }
+}
+
+@media (min-width: 861px) {
+  .intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 40px;
+  }
+  .part li {
+    grid-template-columns: clamp(70px, 8vw, 150px) minmax(0, 1fr) 150px;
+    gap: 24px;
+  }
+  .number {
+    font-size: clamp(60px, 6vw, 110px);
+  }
+  .step dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .part fieldset {
+    flex-direction: column;
+    grid-column: 3;
+    gap: 2px;
+  }
+}
