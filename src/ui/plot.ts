@@ -19,9 +19,9 @@ export function plotFrame({ width, height }: Box): PlotFrame {
   const small = width < 480;
   return {
     left: small ? 22 : 34,
-    right: width - (small ? 34 : 64),
-    top: small ? 14 : 30,
-    bottom: height - (small ? 44 : 64),
+    right: width - (small ? 34 : 56),
+    top: small ? 14 : 18,
+    bottom: height - (small ? 48 : 58),
     bluffers: width * (small ? 0.34 : 0.32),
   };
 }

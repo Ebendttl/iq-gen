@@ -21,43 +21,66 @@ export interface Bubble {
   seed: number;
   /** Outline is dashed: an answer that was lost. */
   dashed: number;
+  /** 0 to 1 towards the bluffers' colour. Only shows once scanned. */
+  tint: number;
 }
 
 export interface BubblePainter {
   readonly kind: 'webgl' | 'canvas';
+  /** The size of the box, in CSS pixels. Bubbles are placed inside it. */
   resize(width: number, height: number): void;
-  paint(bubbles: readonly Bubble[]): void;
+  /** Below `scan`, a height in CSS pixels, bubbles are drawn as the scanner sees them. */
+  paint(bubbles: readonly Bubble[], scan?: number): void;
   destroy(): void;
 }
 
 export interface Palette {
-  ink: string;
-  graphite: string;
+  /** The form's own ink, for outlines and letters. */
+  print: string;
+  /** Fills each printed bubble; null leaves an outline instead. */
+  hole: string | null;
+  /** Pencil on paper. */
+  mark: string;
+  /** Pencil as the scanner sees it. */
+  light: string;
+  /** What `tint` turns a scanned mark into. */
+  tint: string;
+  /** The form's ink disappears once scanned. */
+  dropout: boolean;
   /** Font for printed letters, as a CSS family list. */
   letterFont: string;
 }
 
-const FLOATS = 10;
+const FLOATS = 11;
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** Canvases reach this far past their box on every side, so a glow is never cut off. Matches `canvas` in the CSS. */
+const BLEED = 28;
+/** Everything is on the scanner's side of the light. */
+export const ALL_SCANNED = -1e5;
+/** Nothing is. */
+export const NONE_SCANNED = 1e5;
 
 const VERTEX = `#version 300 es
 layout(location=0) in vec2 corner;
 layout(location=1) in vec4 box;
 layout(location=2) in vec4 look;   // ring, fill, drawn, letter
-layout(location=3) in vec2 extra;  // seed, dashed
+layout(location=3) in vec3 extra;  // seed, dashed, tint
 uniform vec2 view;
-out vec2 p; flat out vec2 r; flat out vec4 vLook; flat out vec2 vExtra;
+out vec2 p; out float y; flat out vec2 r; flat out vec4 vLook; flat out vec3 vExtra;
 void main() {
   r = box.zw; vLook = look; vExtra = extra;
-  p = corner * (r + 2.0);
-  vec2 at = (box.xy + p) / view * 2.0 - 1.0;
+  p = corner * (r + 2.0 + (look.y > 0.0 ? r.x * 1.5 : 0.0));   // marks need room for their glow
+  y = box.y + p.y;
+  vec2 at = (box.xy + p + ${BLEED}.0) / view * 2.0 - 1.0;
   gl_Position = vec4(at.x, -at.y, 0.0, 1.0);
 }`;
 
 const FRAGMENT = `#version 300 es
 precision highp float;
-in vec2 p; flat in vec2 r; flat in vec4 vLook; flat in vec2 vExtra;
-uniform vec3 ink; uniform vec3 graphite; uniform sampler2D letters; uniform float px;
+in vec2 p; in float y; flat in vec2 r; flat in vec4 vLook; flat in vec3 vExtra;
+uniform vec3 print; uniform vec3 hole; uniform vec3 mark; uniform vec3 light; uniform vec3 tint;
+uniform float holes; uniform float dropout; uniform float scan;
+uniform sampler2D letters; uniform float px;
 out vec4 color;
 float hash(vec2 v) { return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 v) {
@@ -65,10 +88,14 @@ float noise(vec2 v) {
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 void main() {
+  bool scanned = y > scan;
+  float printed = scanned && dropout > 0.5 ? 0.0 : 1.0;
   float k = length(p / r);
   float d = (k - 1.0) * k / max(length(p / (r * r)), 1e-4);   // distance to the edge, in pixels
-  float ringA = vLook.x * (1.0 - smoothstep(0.35, 0.35 + px, abs(d + 0.5) - 0.15));
+
+  float ringA = (1.0 - holes) * printed * vLook.x * (1.0 - smoothstep(0.35, 0.35 + px, abs(d + 0.5) - 0.15));
   if (vExtra.y > 0.5) ringA *= step(0.0, sin(atan(p.y, p.x) * 6.0));
+  float holeA = holes * printed * vLook.x * (1.0 - smoothstep(-px, px, d + 0.5));
 
   vec2 q = p + vExtra.x * 91.7;
   float edge = d + (noise(q * 0.7) - 0.5) * min(1.6, r.x * 0.15) + 0.5;
@@ -79,20 +106,29 @@ void main() {
   float done = vLook.z >= 1.0 ? 1.0 : 1.0 - smoothstep(-0.15, 0.15, stroke - (vLook.z * 2.6 - 1.3));
   float f = vLook.y;
   float lead = f <= 0.0 ? 0.0 : inside * done * clamp(f * (0.74 + 0.52 * grain), 0.0, 1.0);
+  vec3 pencil = scanned ? mix(light, tint, vExtra.z) : mark;
 
   float glyph = 0.0;
   if (vLook.w >= 0.0) {
     vec2 uv = p / (2.0 * min(r.x, r.y) * 1.16) + 0.5;
     if (all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0))))
-      glyph = texture(letters, vec2((uv.x + vLook.w) / 26.0, uv.y)).a * 0.78;
+      glyph = printed * texture(letters, vec2((uv.x + vLook.w) / 26.0, uv.y)).a;
   }
-  float print = max(ringA, glyph);
-  float a = lead + print * (1.0 - lead);
-  color = vec4(graphite * lead + ink * print * (1.0 - lead), a);
+  float ink = max(ringA, glyph);
+  vec4 c = vec4(hole * holeA, holeA);
+  c = vec4(print * ink, ink) + c * (1.0 - ink);
+  c = vec4(pencil * lead, lead) + c * (1.0 - lead);
+  if (scanned && f > 0.0) {
+    float reach = max(0.0, 1.0 - max(d, 0.0) / (r.x * 1.4));
+    c += vec4(pencil, 1.0) * f * f * vLook.z * 0.26 * reach * reach * (1.0 - c.a);
+  }
+  color = c;
 }`;
 
 function rgb(color: string): [number, number, number] {
-  const n = parseInt(color.slice(1), 16);
+  // Builds shorten #ffffff to #fff.
+  const hex = color.length === 4 ? [...color.slice(1)].map((c) => c + c).join('') : color.slice(1);
+  const n = parseInt(hex, 16);
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
@@ -129,7 +165,7 @@ function webglPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePainte
 
   const instances = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, instances);
-  for (const [slot, size, offset] of [[1, 4, 0], [2, 4, 4], [3, 2, 8]] as const) {
+  for (const [slot, size, offset] of [[1, 4, 0], [2, 4, 4], [3, 3, 8]] as const) {
     gl.enableVertexAttribArray(slot);
     gl.vertexAttribPointer(slot, size, gl.FLOAT, false, FLOATS * 4, offset * 4);
     gl.vertexAttribDivisor(slot, 1);
@@ -151,8 +187,14 @@ function webglPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePainte
 
   gl.useProgram(program);
   const at = (name: string) => gl.getUniformLocation(program, name);
-  gl.uniform3fv(at('ink'), rgb(palette.ink));
-  gl.uniform3fv(at('graphite'), rgb(palette.graphite));
+  gl.uniform3fv(at('print'), rgb(palette.print));
+  gl.uniform3fv(at('hole'), rgb(palette.hole ?? '#ffffff'));
+  gl.uniform3fv(at('mark'), rgb(palette.mark));
+  gl.uniform3fv(at('light'), rgb(palette.light));
+  gl.uniform3fv(at('tint'), rgb(palette.tint));
+  gl.uniform1f(at('holes'), palette.hole ? 1 : 0);
+  gl.uniform1f(at('dropout'), palette.dropout ? 1 : 0);
+  const scanAt = at('scan');
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);
@@ -162,13 +204,13 @@ function webglPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePainte
     kind: 'webgl',
     resize(width, height) {
       const d = density();
-      canvas.width = Math.round(width * d);
-      canvas.height = Math.round(height * d);
+      canvas.width = Math.round((width + BLEED * 2) * d);
+      canvas.height = Math.round((height + BLEED * 2) * d);
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(at('view'), width, height);
+      gl.uniform2f(at('view'), width + BLEED * 2, height + BLEED * 2);
       gl.uniform1f(at('px'), 1 / d + 0.25);
     },
-    paint(bubbles) {
+    paint(bubbles, scan = NONE_SCANNED) {
       if (data.length < bubbles.length * FLOATS) data = new Float32Array(bubbles.length * FLOATS * 2);
       let n = 0;
       for (const b of bubbles) {
@@ -182,7 +224,9 @@ function webglPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePainte
         data[n++] = b.letter;
         data[n++] = b.seed;
         data[n++] = b.dashed;
+        data[n++] = b.tint;
       }
+      gl.uniform1f(scanAt, scan);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n), gl.DYNAMIC_DRAW);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, bubbles.length);
@@ -211,32 +255,50 @@ function canvasPainter(canvas: HTMLCanvasElement, palette: Palette): BubblePaint
     kind: 'canvas',
     resize(width, height) {
       d = density();
-      canvas.width = Math.round(width * d);
-      canvas.height = Math.round(height * d);
+      canvas.width = Math.round((width + BLEED * 2) * d);
+      canvas.height = Math.round((height + BLEED * 2) * d);
     },
-    paint(bubbles) {
-      pen.setTransform(d, 0, 0, d, 0, 0);
-      pen.clearRect(0, 0, canvas.width, canvas.height);
+    paint(bubbles, scan = NONE_SCANNED) {
+      pen.setTransform(d, 0, 0, d, BLEED * d, BLEED * d);
+      pen.clearRect(-BLEED, -BLEED, canvas.width, canvas.height);
       pen.textAlign = 'center';
       pen.textBaseline = 'middle';
-      for (const b of bubbles) {
+      const line = Math.max(-BLEED, Math.min(canvas.height / d, scan));
+      for (const scanned of [false, true]) {
+        pen.save();
         pen.beginPath();
-        pen.ellipse(b.x, b.y, Math.max(0, b.rx - 0.5), Math.max(0, b.ry - 0.5), 0, 0, Math.PI * 2);
-        if (b.fill > 0) {
-          pen.globalAlpha = Math.min(1, b.fill * b.drawn);
-          pen.fillStyle = palette.graphite;
-          pen.fill();
+        pen.rect(-BLEED, scanned ? line : -BLEED, canvas.width, scanned ? canvas.height : line + BLEED);
+        pen.clip();
+        const printed = !(scanned && palette.dropout);
+        for (const b of bubbles) {
+          pen.beginPath();
+          pen.ellipse(b.x, b.y, Math.max(0, b.rx - 0.5), Math.max(0, b.ry - 0.5), 0, 0, Math.PI * 2);
+          if (printed && b.ring > 0) {
+            pen.globalAlpha = b.ring;
+            if (palette.hole) {
+              pen.fillStyle = palette.hole;
+              pen.fill();
+            } else {
+              pen.strokeStyle = palette.print;
+              pen.setLineDash(b.dashed ? [2, 2] : []);
+              pen.stroke();
+            }
+          }
+          if (printed && b.letter >= 0) {
+            pen.globalAlpha = 1 - b.fill * b.drawn;
+            pen.fillStyle = palette.print;
+            pen.font = `600 ${Math.min(b.rx, b.ry) * 1.6}px ${palette.letterFont}`;
+            pen.fillText(ALPHABET[b.letter] ?? '', b.x, b.y + 0.5);
+          }
+          if (b.fill > 0) {
+            pen.globalAlpha = Math.min(1, b.fill * b.drawn);
+            pen.beginPath();
+            pen.ellipse(b.x, b.y, Math.max(0, b.rx - 0.5), Math.max(0, b.ry - 0.5), 0, 0, Math.PI * 2);
+            pen.fillStyle = scanned ? (b.tint > 0.5 ? palette.tint : palette.light) : palette.mark;
+            pen.fill();
+          }
         }
-        pen.globalAlpha = b.ring;
-        pen.strokeStyle = palette.ink;
-        pen.setLineDash(b.dashed ? [2, 2] : []);
-        pen.stroke();
-        if (b.letter >= 0) {
-          pen.globalAlpha = 0.78 * (1 - b.fill * b.drawn);
-          pen.fillStyle = palette.ink;
-          pen.font = `600 ${Math.min(b.rx, b.ry) * 1.6}px ${palette.letterFont}`;
-          pen.fillText(ALPHABET[b.letter] ?? '', b.x, b.y + 0.5);
-        }
+        pen.restore();
       }
       pen.globalAlpha = 1;
     },
@@ -249,14 +311,20 @@ export function createPainter(canvas: HTMLCanvasElement, palette: Palette): Bubb
   return (forced ? null : webglPainter(canvas, palette)) ?? canvasPainter(canvas, palette);
 }
 
+/** Reads the colours off the page, so the canvas and the CSS cannot drift apart. */
 export function paletteFrom(element: Element): Palette {
   const style = getComputedStyle(element);
+  const read = (name: string) => style.getPropertyValue(name).trim();
   return {
-    ink: style.getPropertyValue('--ink').trim(),
-    graphite: style.getPropertyValue('--graphite').trim(),
+    print: read('--print'),
+    hole: read('--hole') === 'none' ? null : read('--hole'),
+    mark: read('--navy'),
+    light: read('--light'),
+    tint: read('--bluff'),
+    dropout: read('--dropout') === '1',
     letterFont: style.fontFamily,
   };
 }
 
-/** Mark out of ten to pencil darkness. A zero is still a mark, so it still shows. */
-export const darkness = (score: number): number => 0.1 + 0.86 * (score / 10);
+/** Mark out of ten to strength. A zero is still a mark, so it still shows. */
+export const strength = (score: number): number => 0.26 + 0.7 * (score / 10);

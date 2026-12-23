@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import type { RunEvent } from '../engine/events';
 import type { RunState } from '../engine/reducer';
 import { buildTimeline, PACE, plotAt, stateAt, stops, type Moment, type Timeline } from '../replay/timeline';
-import { createPainter, darkness, paletteFrom, type Bubble, type BubblePainter } from './bubbles';
+import { ALL_SCANNED, createPainter, paletteFrom, strength, type Bubble, type BubblePainter } from './bubbles';
 import { curves, plotFrame, plotX, plotY, settle, spread, type Curve, type PlotFrame, type Point } from './plot';
 
 interface Props {
@@ -40,6 +40,8 @@ interface Layout {
 }
 
 const BLOCK_GAP = 0.9;
+/** Share of the lift that the light spends crossing the sheet. */
+const SWEEP = 0.45;
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 const seedOf = (key: string) => {
@@ -101,7 +103,7 @@ export function Replay({ events, notice, sample }: Props) {
           for (const { round, columns } of timeline.rounds) {
             for (let c = 0; c < columns; c++) {
               if (sheet <= 0) continue;
-              bubbles.push({ x: blocks[round]! + (c + 0.5) * pitch, y: row.y, rx: radius, ry: radius, ring: 0.6 * sheet, fill: 0, drawn: 0, letter: -1, seed: 0, dashed: 0 });
+              bubbles.push({ x: blocks[round]! + (c + 0.5) * pitch, y: row.y, rx: radius, ry: radius, ring: 0.5 * sheet, fill: 0, drawn: 0, letter: -1, seed: 0, dashed: 0, tint: 0 });
             }
           }
         }
@@ -110,7 +112,7 @@ export function Replay({ events, notice, sample }: Props) {
           if (!row) continue;
           const home = { x: blocks[cell.round]! + (cell.column + 0.5) * pitch, y: row.y };
           if (cell.lostAt !== null && t >= cell.lostAt && sheet > 0) {
-            bubbles.push({ ...home, rx: radius * 0.45, ry: radius * 0.45, ring: sheet, fill: 0, drawn: 0, letter: -1, seed: 0, dashed: 0 });
+            bubbles.push({ ...home, rx: radius * 0.45, ry: radius * 0.45, ring: sheet, fill: 0, drawn: 0, letter: -1, seed: 0, dashed: 0, tint: 0 });
           }
           if (cell.gradedAt === null || t < cell.gradedAt) continue;
           const score = final.cells[key]?.grade?.score;
@@ -120,26 +122,29 @@ export function Replay({ events, notice, sample }: Props) {
           let { x, y } = home;
           let size = radius;
           let fade = 1;
+          let tint = 0;
           if (plot && target) {
-            // Each bubble leaves in its own time, left to right along the sheet.
-            const delay = 0.42 * (cell.column / 10) * 0.7 + seedOf(key) * 0.12;
-            const p = ease(clamp((away - delay) / (1 - 0.42)));
-            const arc = Math.sin(Math.PI * p) * (18 + 26 * seedOf(`${key}!`));
+            // Each bubble leaves as the light reaches it.
+            const p = ease(clamp((away - SWEEP * (home.x / place.width)) / (1 - SWEEP)));
+            const arc = Math.sin(Math.PI * p) * (18 + 60 * seedOf(`${key}!`));
             x = home.x + (target.x - home.x) * p;
             y = home.y + (target.y - home.y) * p - arc;
-            size = (radius + (dot - radius) * p) * (1 + 0.28 * Math.sin(Math.PI * p));
+            size = (radius + (dot - radius) * p) * (1 + 0.5 * Math.sin(Math.PI * p));
+            // Only now, with every mark given, is it shown who was bluffing.
+            if (final.candidates[cell.candidateId]?.kind === 'bluffer') tint = p;
           } else if (plot) {
             fade = sheet;
           }
           if (fade <= 0) continue;
-          bubbles.push({ x, y, rx: size, ry: size, ring: 0, fill: darkness(score) * fade, drawn, letter: -1, seed: seedOf(key), dashed: 0 });
+          bubbles.push({ x, y, rx: size, ry: size, ring: 0, fill: strength(score) * fade, drawn, letter: -1, seed: seedOf(key), dashed: 0, tint });
         }
-        painter.current.paint(bubbles);
+        painter.current.paint(bubbles, ALL_SCANNED);
       }
 
       const root = stage.current;
       if (root) {
         root.style.setProperty('--plot', String(plot ? clamp((plot.away - 0.45) / 0.55) : 0));
+        root.style.setProperty('--sweep', String(plot && !plot.leaving ? clamp(plot.away / SWEEP) : 0));
         root.style.setProperty('--curve', String(plot ? (plot.leaving ? 1 : ease(plot.curve)) : 0));
         root.style.setProperty('--strike', String(plot ? plot.strike : 0));
       }
@@ -164,7 +169,7 @@ export function Replay({ events, notice, sample }: Props) {
     const columns = timeline.rounds.reduce((n, r) => n + r.columns, 0);
     const margin = parseFloat(getComputedStyle(box).getPropertyValue('--margin')) || 0;
     const pitch = (width - margin) / (columns + BLOCK_GAP * (timeline.rounds.length - 1));
-    const radius = Math.min(pitch * 0.4, 9.5);
+    const radius = Math.min(pitch * 0.41, 13);
     const rows: Record<string, Slot> = {};
     for (const el of stage.current?.querySelectorAll<HTMLElement>('[data-row]') ?? []) {
       const r = el.getBoundingClientRect();
@@ -177,7 +182,7 @@ export function Replay({ events, notice, sample }: Props) {
       x += (n + BLOCK_GAP) * pitch;
     }
     const frame = plotFrame({ width, height });
-    const dot = Math.min(radius, width < 480 ? 4.6 : 7.5);
+    const dot = Math.min(radius, width < 480 ? 4.6 : 8.5);
     const plots: Layout['plots'] = {};
     for (const moment of timeline.moments) {
       const at = stateAt(timeline, moment.drawn);
@@ -203,6 +208,7 @@ export function Replay({ events, notice, sample }: Props) {
     const observer = new ResizeObserver(measure);
     observer.observe(field.current);
     observer.observe(stage.current);
+    for (const row of stage.current.querySelectorAll('.row')) observer.observe(row);
     return () => {
       observer.disconnect();
       painter.current?.destroy();
@@ -239,7 +245,7 @@ export function Replay({ events, notice, sample }: Props) {
         if (!entry.isIntersecting) setPlaying(false);
         else if (!touched.current && clock.current < timeline.duration) setPlaying(true);
       },
-      { threshold: 0.35 },
+      { threshold: 0.6 },
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -260,13 +266,12 @@ export function Replay({ events, notice, sample }: Props) {
   const plotted = moment && layout ? layout.plots[moment.round] : undefined;
   const marked = Object.values(state.cells).filter((c) => c.round === state.round && c.state === 'graded').length;
   const planned = Object.values(state.cells).filter((c) => c.round === state.round).length;
-  const isLast = moment?.back === Infinity;
 
   return (
     <section className="run" id="run" aria-labelledby={titleId}>
       <header className="run__head">
-        <h2 id={titleId}>{final.role}: eight questions on trial</h2>
-        <p className="stamp">{notice}</p>
+        <h2 id={titleId}>Eight questions for a {final.role}</h2>
+        <p>{notice}</p>
       </header>
 
       <div className="stage" ref={stage} data-phase={phase}>
@@ -274,7 +279,7 @@ export function Replay({ events, notice, sample }: Props) {
           <p className="stage__status" role="status">
             {statusLine(state, moment, phase, marked, planned)}
           </p>
-          {sample && <p className="stage__sample">Sample data, not a result</p>}
+          {sample && <p className="tag">Sample data, not a result</p>}
         </div>
 
         <ol className="rows">
@@ -285,10 +290,11 @@ export function Replay({ events, notice, sample }: Props) {
             const striking = out !== undefined && phase === 'struck' && moment?.round === out;
             const struck = out !== undefined && (striking || !moment || moment.round > out || phase === 'sheet');
             return (
-              <li key={q.id} className="row" data-out={struck || undefined} data-striking={striking || undefined}>
+              <li key={q.id} className="row" data-kept={(!struck && state.status === 'finished') || undefined} data-out={struck || undefined} data-striking={striking || undefined}>
                 <span className="row__number">{number(q.id)}</span>
                 <div className="row__text">
-                  <p>{written ? q.text : ''}</p>
+                  {/* Laid out from the start, so rows never change height under their bubbles. */}
+                  <p style={{ visibility: written ? undefined : 'hidden' }}>{q.text}</p>
                   {struck && (
                     <svg className="row__strike" preserveAspectRatio="none" viewBox="0 0 400 40" aria-hidden="true">
                       <path d={pencilStroke(seedOf(q.text), 400, 20)} pathLength={1} />
@@ -304,8 +310,7 @@ export function Replay({ events, notice, sample }: Props) {
                       </span>
                     </>
                   )}
-                  {struck && q.source === 'control' && <em>Planted</em>}
-                  {struck && <em>Out in round {out}</em>}
+                  {struck && <em>{q.source === 'control' ? `Planted, out in ${out}` : `Out in round ${out}`}</em>}
                   {!struck && state.status === 'finished' && <em>Kept</em>}
                 </p>
                 <span className="row__slot" data-row={q.id} aria-hidden="true" />
@@ -331,9 +336,17 @@ export function Replay({ events, notice, sample }: Props) {
               </li>
             ))}
           </ol>
+          <div className="sweep" aria-hidden="true" />
           {layout && <Axes frame={layout.frame} width={layout.width} height={layout.height} />}
           {layout && plotted && (
             <svg className="field__curves" viewBox={`0 0 ${layout.width} ${layout.height}`} aria-hidden="true">
+              <defs>
+                {/* Orange over the bluffers, white over people who have done the work: a good question joins low orange to high white. */}
+                <linearGradient id="who" gradientUnits="userSpaceOnUse" x1={layout.frame.left + layout.frame.bluffers * 0.6} x2={layout.frame.left + layout.frame.bluffers * 1.35} y1={0} y2={0}>
+                  <stop offset="0" stopColor="var(--bluff)" />
+                  <stop offset="1" stopColor="var(--light)" />
+                </linearGradient>
+              </defs>
               {plotted.curves.map((c, i) => {
                 const out = state.droppedIn[c.questionId] === moment?.round;
                 const y = plotted.labels[i]!;
@@ -378,34 +391,35 @@ export function Replay({ events, notice, sample }: Props) {
             />
           </label>
         </div>
-
-        <dl className="key">
-          <div>
-            <dt>Dark bubble</dt>
-            <dd>a high mark</dd>
-          </div>
-          <div>
-            <dt>Faint bubble</dt>
-            <dd>a low mark</dd>
-          </div>
-          <div>
-            <dt>Empty bubble</dt>
-            <dd>never asked, or not yet marked</dd>
-          </div>
-          <div>
-            <dt>Small ring inside</dt>
-            <dd>the answer was lost</dd>
-          </div>
-          <div>
-            <dt>0.50</dt>
-            <dd>a coin toss: the chance that someone who has done the work outscores a bluffer. Under it, the range it could be.</dd>
-          </div>
-        </dl>
       </div>
 
-      <p className="run__outcome" data-show={isLast && phase === 'struck' ? true : undefined}>
-        {outcomeLine(final)}
-      </p>
+      <dl className="key">
+        <div>
+          <dt>Bright</dt>
+          <dd>a high mark</dd>
+        </div>
+        <div>
+          <dt>Dim</dt>
+          <dd>a low mark</dd>
+        </div>
+        <div>
+          <dt className="key__bluff">Orange</dt>
+          <dd>a bluffer, shown only after marking</dd>
+        </div>
+        <div>
+          <dt>Empty</dt>
+          <dd>never asked, or not yet marked</dd>
+        </div>
+        <div>
+          <dt>Small ring inside</dt>
+          <dd>the answer was lost</dd>
+        </div>
+        <div>
+          <dt>0.50</dt>
+          <dd>a coin toss: the chance that someone who has done the work outscores a bluffer. Under it, the range it could be.</dd>
+        </div>
+      </dl>
+
     </section>
   );
 }
@@ -415,10 +429,10 @@ function Axes({ frame, width, height }: { frame: PlotFrame; width: number; heigh
   return (
     <div className="axes" aria-hidden="true">
       <svg viewBox={`0 0 ${width} ${height}`}>
+        <rect x={frame.left} y={frame.top} width={frame.bluffers} height={frame.bottom - frame.top} />
         {[0, 2, 4, 6, 8, 10].map((s) => (
           <line key={s} x1={frame.left} x2={frame.right} y1={plotY(frame, s)} y2={plotY(frame, s)} data-base={s === 0 || undefined} />
         ))}
-        <line x1={from} x2={from} y1={frame.top} y2={frame.bottom} />
       </svg>
       {[0, 5, 10].map((s) => (
         <span key={s} className="axes__mark" style={{ top: plotY(frame, s), width: frame.left - 6 }}>
@@ -426,13 +440,13 @@ function Axes({ frame, width, height }: { frame: PlotFrame; width: number; heigh
         </span>
       ))}
       <span className="axes__name" style={{ left: frame.left, width: frame.bluffers - 8, top: frame.bottom + 14 }}>
-        <b>Bluffers</b> have done none of the work
+        <b>Bluffers</b> none of the work
       </span>
       <span className="axes__name" style={{ left: from + 8, width: (frame.right - from) / 2 - 12, top: frame.bottom + 14 }}>
-        Have done a little
+        Did a little
       </span>
       <span className="axes__name axes__name--end" style={{ right: width - plotX(frame, 1, false), width: (frame.right - from) / 2 - 12, top: frame.bottom + 14 }}>
-        Have done all of it
+        Did it all
       </span>
     </div>
   );
@@ -442,27 +456,10 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 
 function statusLine(state: RunState, moment: Moment | null, phase: Scene['phase'], marked: number, planned: number): string {
   if (state.status === 'idle' || state.round === 0) return 'Writing eight questions. Two are planted: weak ones that should lose.';
-  if (phase === 'plot') return 'Each curve is one question. It climbs if people who have done the work score higher than bluffers, and lies flat if they do not.';
+  if (phase === 'plot') return 'One line per question. A good one climbs: bluffers score low, people who did the work score high.';
   const dropped = Object.values(state.droppedIn).filter((r) => r === (moment?.round ?? state.round)).length;
   if (phase === 'struck') {
     return dropped > 0 ? `${count(dropped, 'question')} out. The rest meet a fresh set of candidates.` : `${count(state.outcome?.winners.length ?? 0, 'question')} left at the end.`;
   }
   return `Round ${state.round}. ${marked} of ${planned} answers marked. The marker never sees who is bluffing.`;
-}
-
-function outcomeLine(final: RunState): string {
-  const o = final.outcome;
-  if (!o) return '';
-  const tied = o.comparisons.length > 0 && o.comparisons.every((c) => !c.separable);
-  const doubts = [
-    o.doubts?.includes('control-in-final') ? 'a planted weak question reached the end' : '',
-    o.doubts?.includes('answers-lost') ? `${o.lost} of ${o.planned} answers were lost` : '',
-  ].filter(Boolean);
-  return [
-    `${count(o.winners.length, 'question')} left.`,
-    tied ? 'This run cannot tell which of them is best.' : '',
-    doubts.length ? `Marked unreliable: ${doubts.join(', and ')}.` : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
 }

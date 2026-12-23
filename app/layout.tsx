@@ -4,17 +4,18 @@ import type { ReactNode } from 'react';
 import './globals.css';
 
 const form = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--font-form', display: 'swap' });
-const boxes = B612_Mono({ subsets: ['latin'], weight: '400', variable: '--font-boxes', display: 'swap' });
+const boxes = B612_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-boxes', display: 'swap' });
 
 export const metadata: Metadata = {
   title: 'IQ Gen: interview questions, marked like an exam',
   description: 'Writes interview questions for a job, then tests them on simulated candidates, some of whom are bluffing.',
 };
-export const viewport: Viewport = { themeColor: '#f2f6f6', colorScheme: 'light' };
+export const viewport: Viewport = { themeColor: '#e8642a', colorScheme: 'light' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${form.variable} ${boxes.variable}`}>
+    // Wallet and other extensions add attributes to <html> before React starts.
+    <html lang="en" suppressHydrationWarning className={`${form.variable} ${boxes.variable}`}>
       <body>{children}</body>
     </html>
   );
