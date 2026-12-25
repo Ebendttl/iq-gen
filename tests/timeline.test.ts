@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { replay } from '../src/engine/reducer';
 import { smoothMarks } from '../src/engine/stats';
-import { FILM_SAMPLE, recordings } from '../src/recordings';
+import { recordings } from '../src/recordings';
 import { buildTimeline, plotAt, stateAt, stops } from '../src/replay/timeline';
 import { statusLine } from '../src/ui/Replay';
 
@@ -46,7 +46,7 @@ describe('timeline', () => {
 
 describe('sample data', () => {
   it('steps aside as soon as there is a real run', () => {
-    const sample = FILM_SAMPLE;
+    const sample = { ...recordings()[0]!, slug: 'sample', kind: 'sample' as const };
     const real = { ...sample, slug: 'real', kind: 'recorded' as const };
     expect(recordings([sample])).toEqual([sample]);
     expect(recordings([sample, real])).toEqual([real]);

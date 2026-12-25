@@ -18,7 +18,7 @@ const SAYS = [
   'A good question’s line climbs from bluffers to people who did the work. The rest are struck out.',
   'Every question stood up in 3D, to turn and compare.',
   'Four inks, a dark view, and a layout made for phones first.',
-  'The questions that survive the sample run.',
+  'The questions that survive the run.',
 ] as const;
 
 const sizeOf = (v: HTMLVideoElement): Quality => (v.videoWidth > 2000 ? '4K' : '1080p');
