@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { replay } from '../../../src/engine/reducer';
 import { recordings } from '../../../src/recordings';
@@ -64,15 +65,22 @@ export default async function RunPage(props: Props) {
                   </dd>
                 </div>
               )}
-              {tookOf(final) && (
+              {tookOf(run.events) && (
                 <div>
-                  <dt>Took</dt>
-                  <dd>{tookOf(final)} on Gemini’s free tier</dd>
+                  <dt>Testing took</dt>
+                  <dd>{tookOf(run.events)} on Gemini’s free tier</dd>
                 </div>
               )}
             </dl>
             <div className={styles.actions}>
               <CopyLink />
+              {recordings()
+                .filter((r) => r.slug !== run.slug)
+                .map((r) => (
+                  <Link key={r.slug} href={`/runs/${r.slug}`}>
+                    {replay(r.events).role}
+                  </Link>
+                ))}
             </div>
           </div>
         </section>

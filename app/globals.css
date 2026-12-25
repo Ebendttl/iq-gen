@@ -1225,6 +1225,19 @@ input[type='range']::-moz-range-thumb {
   letter-spacing: -0.01em;
   text-wrap: pretty;
 }
+.left__question small {
+  display: block;
+  width: max-content;
+  margin-top: 12px;
+  padding: 4px 10px;
+  background: var(--on-cool);
+  color: var(--cool);
+  font-size: 14px;
+  font-weight: 700;
+  font-stretch: 100%;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
 .left__odds {
   grid-column: 2;
 }

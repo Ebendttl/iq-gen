@@ -341,7 +341,7 @@ export function Replay({ events, notice, sample }: Props) {
                     </>
                   )}
                   {struck && <em>{q.source === 'control' ? `Planted, out in ${out}` : `Out in round ${out}`}</em>}
-                  {!struck && state.status === 'finished' && <em>Kept</em>}
+                  {!struck && state.status === 'finished' && <em>{q.source === 'control' ? 'Planted, but kept' : 'Kept'}</em>}
                 </p>
                 <span className="row__slot" data-row={q.id} aria-hidden="true" />
               </li>
