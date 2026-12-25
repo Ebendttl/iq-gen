@@ -15,7 +15,7 @@ const SWEEP = 0.8;
  * An answer sheet in orange ink. Scrolling runs a scanner's light up it: real
  * forms use an ink the scanner cannot see, so the print goes and the marks stay.
  */
-export function Hero({ role }: { role: string }) {
+export function Hero({ role, verdict }: { role: string; verdict: string }) {
   const hero = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
   const pencil = useRef<HTMLCanvasElement>(null);
@@ -85,10 +85,10 @@ export function Hero({ role }: { role: string }) {
             </p>
             <div className="hero__go">
               <a className="button" href="#run">
-                Watch a sample run
+                Watch a run
               </a>
               <p>
-                <Link href="/method">Still being tested.</Link> No results are published yet, and you can’t start your own run yet.
+                It passed its own check in {verdict}. <Link href="/method#results">See what happened.</Link>
               </p>
             </div>
           </div>

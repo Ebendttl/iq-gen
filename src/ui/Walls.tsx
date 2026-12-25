@@ -14,7 +14,7 @@ const coloursOf = (el: Element): WallColours => {
   return { ink: read('--bluff'), light: read('--light'), line: read('--line') };
 };
 
-const fate = (w: Wall) => (w.out === null ? 'Kept to the end.' : `${w.planted ? 'Planted to fail. ' : ''}Out in round ${w.out}.`);
+const fate = (w: Wall) => `${w.planted ? 'Planted to fail. ' : ''}${w.out === null ? 'Kept to the end.' : `Out in round ${w.out}.`}`;
 
 /** Pulls the overlapping lines of the plot apart into walls. Scrolling turns them, and so does dragging. */
 export function Walls({ walls, sample }: { walls: Wall[]; sample: boolean }) {

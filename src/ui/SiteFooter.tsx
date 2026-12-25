@@ -59,7 +59,7 @@ export function SiteFooter({ home = false }: { home?: boolean }) {
               <Link href="/">Home</Link>
             </li>
             <li>
-              <Link href={`/runs/${run.slug}`}>{run.kind === 'sample' ? 'Sample run' : 'Recorded run'}</Link>
+              <Link href={`/runs/${run.slug}`}>{run.kind === 'sample' ? 'Sample run' : 'A recorded run'}</Link>
             </li>
             <li>
               <Link href="/method">Method and results</Link>

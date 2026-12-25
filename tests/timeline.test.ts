@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { replay } from '../src/engine/reducer';
 import { smoothMarks } from '../src/engine/stats';
-import { recordings } from '../src/recordings';
+import { FILM_SAMPLE, recordings } from '../src/recordings';
 import { buildTimeline, plotAt, stateAt, stops } from '../src/replay/timeline';
 import { statusLine } from '../src/ui/Replay';
 
@@ -20,7 +20,7 @@ describe('timeline', () => {
     const marks = events.flatMap((e) => (e.type === 'grades.ready' ? e.data.grades : [])).length;
     const cells = [...timeline.cells.values()];
     expect(cells.filter((c) => c.gradedAt !== null)).toHaveLength(marks);
-    expect(cells.filter((c) => c.gradedAt === null)).toHaveLength(18);
+    expect(cells.filter((c) => c.gradedAt === null)).toHaveLength(replay(events).outcome!.lost);
     expect(cells.every((c) => c.gradedAt === null || c.lostAt === null)).toBe(true);
   });
   it('has every bubble marked before a round lifts off', () => {
@@ -46,7 +46,7 @@ describe('timeline', () => {
 
 describe('sample data', () => {
   it('steps aside as soon as there is a real run', () => {
-    const sample = recordings()[0]!;
+    const sample = FILM_SAMPLE;
     const real = { ...sample, slug: 'real', kind: 'recorded' as const };
     expect(recordings([sample])).toEqual([sample]);
     expect(recordings([sample, real])).toEqual([real]);

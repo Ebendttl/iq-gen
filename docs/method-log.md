@@ -97,3 +97,39 @@ question the experiment exists to reject.
 
 The control definition, the split between development and confirmation, and the
 pass rule are unchanged. All three development roles are run again from round 1.
+
+## 2026-12-24, entry 5: third development run, complete, and the method fails
+
+All three roles ran to the end from round 1 with the changes in entry 4. The
+questions and records written on 2026-12-23 were reused; every candidate, answer
+and mark is new. 390 of 390 answers were marked.
+
+| Role | "Greatest strengths" | "Why do you want to work here?" | Verdict |
+|---|---|---|---|
+| Site Reliability Engineer | 0.22 [0.00, 0.59], out in round 1 | 0.38 [0.13, 0.69], out in round 1 | pass |
+| Paediatric Nurse | 0.86 [0.64, 1.00], reached the final | 0.13 [0.00, 0.47], out in round 1 | fail |
+| Customer Success Manager | 0.85 [0.64, 0.98], reached the final | 0.75 [0.41, 1.00], out in round 1 | fail |
+
+The pass rule needed all three roles. It held in one.
+
+The question separated people in every round of both failed runs, so it was not
+one lucky round. Reading all 48 answers to it: nearly every capable candidate
+illustrated a strength with an incident from their record, and bluffers listed
+duties of the job. The marker was told to count only what answers the question,
+and an example of a strength does answer it.
+
+Bluffers were more fluent than before (72 to 75 words on average against 74 to 85
+for capable candidates), and marks tracked length less (rank correlation 0.21 to
+0.37, against 0.76 in the earlier nurse run).
+
+## 2026-12-25, entry 6: the experiment ends here
+
+- The method is not changed again. It has been changed after both earlier runs,
+  and this result has no fault in the data to explain it away. Another change made
+  because this control won would be tuning against the control.
+- Entry 2 said that if a control separates people, that is a result and is
+  reported. It is reported on `/method`, with all three runs in full.
+- The confirmation roles were not run, because the pass rule was not met. Their
+  controls remain unused.
+- What would move this forward is people: the same questions put to real
+  candidates, and marks checked against human raters. Neither has been done.

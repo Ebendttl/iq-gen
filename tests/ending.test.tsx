@@ -32,6 +32,8 @@ describe('every page ends the same way', () => {
       expect(footer).toContain('This is not validated hiring science');
       expect(html).toContain('id="top"');
       expect(html).not.toContain('github.com');
+      // Answers use such words themselves, and the film really was shot from a sample.
+      if (name !== 'run' && name !== 'demo') expect(html).not.toMatch(/pending|still being tested|sample run/i);
     });
   }
 });
