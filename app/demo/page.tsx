@@ -31,7 +31,7 @@ export default function Demo() {
         </div>
       )}
       <p className={styles.note}>
-        {filmed && 'Filmed from the app itself, before the final runs. '}The candidates are simulated and the numbers in the film are sample data. <Link href="/method#results">The real results are here</Link>.
+        {filmed && 'Filmed from the app itself, playing a real recorded run. '}The candidates are simulated. <Link href="/method#results">See how all three runs turned out</Link>.
       </p>
     </main>
       <SiteFooter />

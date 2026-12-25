@@ -59,6 +59,12 @@ export function plate(parent: HTMLElement, width: number, height: number, query 
   frame.width = String(width);
   frame.height = String(height);
   frame.src = `/${query}`;
+  // Ways to get around the page are for visitors, not for the camera.
+  frame.addEventListener('load', () => {
+    const style = frame.contentDocument!.createElement('style');
+    style.textContent = 'nav[aria-label="Parts of this page"], div:has(> nav[aria-label="Site shortcuts"]) { display: none !important }';
+    frame.contentDocument!.head.append(style);
+  });
   const win = () => frame.contentWindow!;
   const find = (selector: string) => win().document.querySelector<HTMLElement>(selector)!;
   const type = (el: HTMLElement, value: string) => {

@@ -245,7 +245,7 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
       };
     },
 
-    /** Eight real questions from the sample run. Two are there to fail. */
+    /** Eight real questions from the recorded run. Two are there to fail. */
     questions(el) {
       el.style.background = NAVY;
       const big = line(el, '', 'Eight questions.');
@@ -284,7 +284,7 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
       const painter = createPainter(canvas, palette);
       painter.resize(1920, 1080);
       const boxes = boxesFor(el);
-      const text = 'CUSTOMER SUCCESS MANAGER';
+      const text = final.role.toUpperCase();
       boxes.cells.forEach((b, i) => (b.textContent = text[i] ?? ''));
       const a = line(el, '', 'The scanner can’t see the ink.');
       const b = line(el, '', 'The marker can’t see who’s bluffing.');
@@ -385,7 +385,7 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
       scene.resize(1920, 1080);
       for (const layer of [canvas, labels]) layer.style.translate = '0 -34px';
       const a = line(el, '', 'A good question is a cliff.');
-      a.el.style.cssText += 'left:100px;top:80px;width:1000px;font-size:148px';
+      a.el.style.cssText += 'left:100px;top:64px;width:900px;font-size:120px';
       const b = line(el, '', 'This one climbs.');
       b.el.style.cssText += 'left:100px;top:64px;width:1100px;font-size:120px';
       const best = walls.at(-1)!;
@@ -502,7 +502,7 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
       a.el.style.cssText += 'left:108px;top:590px;width:1700px;font-size:92px';
       const by = make('p', 'note navy', over, 'Designed and built by Ebenezer Akinseinde');
       by.style.cssText += 'left:112px;top:770px;font-size:40px;font-weight:700';
-      const honest = make('p', 'note navy', over, 'Shown with simulated candidates and sample data. The method is still being tested.');
+      const honest = make('p', 'note navy', over, 'The candidates are simulated. The method passed its own test in one job out of three, and the site shows why.');
       honest.style.cssText += 'left:112px;top:832px;font-size:32px';
       return {
         frame(t) {
@@ -527,10 +527,10 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
     },
   };
 
-  /** Shots that show the run's numbers or questions, and don't already carry the label. */
+  /** Shots that show the run's numbers or questions, and say where they come from. */
   const labelled = new Set<Shot['id']>(['questions', 'walls', 'end']);
   const reels = new Map<string, { shot: Shot; to: number; el: HTMLElement; reel: Reel }>();
-  const tag = make('p', 'sample', root, 'Sample data, not a result');
+  const tag = make('p', 'sample', root, 'A real recorded run');
 
   return {
     async load(ids) {
@@ -557,8 +557,6 @@ export function createFilm(root: HTMLElement, events: readonly RunEvent[]): Film
         el.toggleAttribute('data-on', on);
         if (!on) continue;
         reel.frame(seconds - shot.from, seconds);
-        // Moving in on the plot pushes the app's own label out of the picture.
-        if (shot.id === 'marking' && seconds - shot.from > 4.2 && seconds - shot.from < 10.4) numbers = true;
         if (labelled.has(shot.id) && !(shot.id === 'end' && seconds - shot.from > 3.6)) numbers = true;
       }
       tag.style.display = numbers ? '' : 'none';
