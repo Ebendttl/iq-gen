@@ -8,6 +8,7 @@ import Home from '../app/page';
 import RunPage from '../app/runs/[slug]/page';
 import { recordings } from '../src/recordings';
 import { Next } from '../src/ui/Next';
+import { Player } from '../src/ui/Player';
 import { STORY } from '../src/ui/story';
 import { bubbleSheet } from '../src/ui/wordmark';
 
@@ -54,6 +55,14 @@ describe('question nine', () => {
     const with_ = (film: string | null) => hrefs(renderToStaticMarkup(<Next run="/runs/x" answers={3} film={film} />));
     expect(with_(null)).toEqual(['/runs/x', '/method']);
     expect(with_('One minute.')).toEqual(['/runs/x', '/demo', '/method']);
+  });
+});
+
+describe('the video', () => {
+  it('can be played before any script has loaded', () => {
+    const html = renderToStaticMarkup(<Player />);
+    expect(html).toMatch(/<video[^>]* controls/);
+    expect(html).not.toContain('Play</button>');
   });
 });
 

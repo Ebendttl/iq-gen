@@ -27,12 +27,16 @@ export function Player() {
   const video = useRef<HTMLVideoElement>(null);
   const [chapter, setChapter] = useState(0);
   const [started, setStarted] = useState(false);
+  /** Our own Play button only works once React is here. Until then the browser's controls stand in. */
+  const [ready, setReady] = useState(false);
   const [quality, setQuality] = useState<Quality | null>(null);
   const [failed, setFailed] = useState(false);
 
-  // The film may have loaded before React was listening.
+  // The film may have loaded, or even started, before React was listening.
   useEffect(() => {
+    setReady(true);
     if (video.current?.readyState) setQuality(sizeOf(video.current));
+    if (video.current && !video.current.paused) setStarted(true);
   }, []);
 
   const play = () => {
@@ -70,7 +74,7 @@ export function Player() {
         <video
           ref={video}
           className={styles.video}
-          controls={started}
+          controls={started || !ready}
           playsInline
           preload="metadata"
           poster="/demo/poster.jpg"
@@ -83,7 +87,7 @@ export function Player() {
           <source src={FILES['4K']} type="video/mp4" media={SHARP} />
           <source src={FILES['1080p']} type="video/mp4" onError={() => setFailed(true)} />
         </video>
-        {!started && !failed && (
+        {ready && !started && !failed && (
           <button className={styles.play} type="button" onClick={play}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 4.5v15l13-7.5z" />
