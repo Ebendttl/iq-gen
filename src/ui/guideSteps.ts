@@ -23,7 +23,7 @@ export const guideParts = ({ run, film }: { run: string; film: boolean }): Part[
         id: 'title',
         name: 'Fill in a job title',
         do: 'Click the Job title box and type “data analyst”. Then click a bubble in the next empty column.',
-        expect: 'Each letter fills the bubble below it, and the bubble you clicked types its letter. On a laptop, a 3D pencil does the filling in. A note says the sample run below won’t change.',
+        expect: 'Each letter fills the bubble below it, and the bubble you clicked types its letter. On a laptop, a 3D pencil does the filling in. A note says the recorded run below won’t change.',
         go: { href: '/#top', name: 'Open the answer sheet' },
       },
       {
@@ -47,13 +47,13 @@ export const guideParts = ({ run, film }: { run: string; film: boolean }): Part[
     ],
   },
   {
-    name: 'The sample run',
+    name: 'The recorded run',
     minutes: 5,
     steps: [
       {
         id: 'play',
         name: 'Watch the marking',
-        do: 'Press “Watch a sample run” and leave it to play.',
+        do: 'Press “Watch a run” and leave it to play.',
         expect: 'Bubbles fill in as answers are marked, and brighter means a higher mark. Then they lift into a plot. Only now do the bluffers show their colour, and the red pencil strikes out the weakest questions.',
         go: { href: '/#run', name: 'Open the run' },
       },
@@ -74,7 +74,7 @@ export const guideParts = ({ run, film }: { run: string; film: boolean }): Part[
         id: 'answers',
         name: 'Check a mark yourself',
         do: 'Open the run’s own page, scroll to the answers, and compare a strong answer with a bluffer’s.',
-        expect: 'Every mark comes with the exact words it rests on, highlighted in the answer. The page says at the top that this is sample data, not a result.',
+        expect: 'Every mark comes with the exact words it rests on, highlighted in the answer. The top of the page says when the run was recorded, and with which models.',
         go: { href: run, name: 'Open every answer' },
       },
     ],
@@ -87,7 +87,7 @@ export const guideParts = ({ run, film }: { run: string; film: boolean }): Part[
         id: 'keys',
         name: 'Put the mouse away',
         do: 'On a computer, reload the home page and use only Tab, Enter and the arrow keys.',
-        expect: 'The first Tab offers to skip to the sample run. A clear ring always shows where you are, and everything can be reached.',
+        expect: 'The first Tab offers to skip to the run. A clear ring always shows where you are, and everything can be reached.',
         go: { href: '/', name: 'Open the home page' },
       },
       {

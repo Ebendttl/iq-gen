@@ -11,7 +11,7 @@ export interface Stop {
 export const TOUR_VERSION = 1;
 
 export const STOPS: readonly Stop[] = [
-  { id: 'title', since: 1, title: 'Start with a job title', body: 'Type it, say it, or fill in the bubbles. You can’t start your own run yet, so the rest of the page shows a sample one.' },
+  { id: 'title', since: 1, title: 'Start with a job title', body: 'Type it, say it, or fill in the bubbles. This site replays recorded runs, so your title won’t start a new one.' },
   { id: 'questions', since: 1, title: 'Eight questions, two planted', body: 'IQ Gen writes six and slips in two weak ones on purpose. If a planted question does well, that run can’t be trusted.' },
   { id: 'marking', since: 1, title: 'The marker is blind', body: 'Each bubble is one answer. Brighter is a higher mark. The marker isn’t told who is bluffing, or which questions were planted.' },
   { id: 'plot', since: 1, title: 'Good questions climb', body: 'The coloured marks are bluffers. A useful question has them low and experienced people high. Red pencil strikes out the rest.' },
